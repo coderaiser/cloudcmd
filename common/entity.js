@@ -1,7 +1,9 @@
 const Entities = {
+    '&amp;': '&',
     '&lt;': '<',
     '&gt;': '>',
     '&quot;': '"',
+    '&#39;': `'`,
     '&lcub;': '{',
     '&rcub;': '}',
 };
@@ -20,7 +22,7 @@ export const encode = (str) => {
 };
 
 export const decode = (str) => {
-    for (const code of keys) {
+    for (const code of keys.toReversed()) {
         const char = Entities[code];
         const reg = RegExp(code, 'g');
         
