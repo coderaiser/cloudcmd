@@ -9,8 +9,15 @@ export const has = (data, name) => Object.hasOwn(data, name);
 
 export const toMarkup = (value) => escape(value).replaceAll(CLASS_NAME, IN_MARKUP);
 
+const escapeScriptEnd = (a) => a.replaceAll('</', `<${BACKSLASH}/`);
+
 export const toContent = (name, {data, raw}, inScript) => {
-    const value = raw.includes(name) ? data[name] : escape(data[name]);
+    const isRaw = raw.includes(name);
+    const value = isRaw ? data[name] : escape(data[name]);
+    const content = value.replaceAll(CLASS_NAME, inScript ? IN_SCRIPT : IN_MARKUP);
     
-    return value.replaceAll(CLASS_NAME, inScript ? IN_SCRIPT : IN_MARKUP);
+    if (inScript && isRaw)
+        return escapeScriptEnd(content);
+    
+    return content;
 };

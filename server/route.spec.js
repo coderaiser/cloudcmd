@@ -40,6 +40,27 @@ test('cloudcmd: route: buttons: no console', async (t) => {
     t.end();
 });
 
+test('cloudcmd: route: config: script context injection', async (t) => {
+    const name = `</script><script>alert(document.cookie)</script>`;
+    
+    const {request} = serveOnce(cloudcmd, {
+        config: defaultConfig,
+    });
+    
+    const options = {
+        config: {
+            name,
+        },
+    };
+    
+    const {body} = await request.get('/', {
+        options,
+    });
+    
+    t.notMatch(body, '</script><script>alert', 'should not break out of the inline script context');
+    t.end();
+});
+
 test('cloudcmd: route: buttons: console', async (t) => {
     const config = {
         console: true,
