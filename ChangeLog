@@ -1,3 +1,10 @@
+2026.12.02, v19.25.0
+
+feature:
+- 2d8fd1b8 cloudcmd: add support of rar, fat, .tar.gz, .tar.bz2, .tar archive types to navigate on (#189)
+- f4b687c4 cloudcmd: pipe-io v5.1.0
+- 92018a7c cloudcmd: inly v6.1.0
+
 2026.11.26, v19.24.6
 
 fix:
