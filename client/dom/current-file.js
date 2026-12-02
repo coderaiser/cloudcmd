@@ -11,6 +11,7 @@ const CURRENT_FILE = 'current-file';
 const ARCHIVE_EXTENSIONS = [
     '.zip',
     '.fat',
+    '.img',
     '.tar',
     '.tar.gz',
     '.tar.bz2',

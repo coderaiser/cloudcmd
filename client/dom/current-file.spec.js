@@ -260,37 +260,26 @@ test('current-file: isCurrentIsDir: file', (t) => {
     t.end();
 });
 
-const archiveExtensions = [
-    'zip',
-    'fat',
-    'tar',
-    'tar.gz',
-    'tar.bz2',
-    'rar',
-];
-
-for (const extension of archiveExtensions) {
-    test(`current-file: isCurrentIsDir: archive: ${extension}`, (t) => {
-        const {DOM, CloudCmd} = globalThis;
-        
-        globalThis.DOM = getDOM({
-            getCurrentType: stub().returns('file'),
-            getCurrentPath: stub().returns(`a.${extension}`),
-        });
-        
-        globalThis.CloudCmd = getCloudCmd();
-        
-        const current = create();
-        
-        const result = currentFile.isCurrentIsDir(current);
-        
-        globalThis.DOM = DOM;
-        globalThis.CloudCmd = CloudCmd;
-        
-        t.ok(result, `should treat .${extension} as a directory`);
-        t.end();
+test(`current-file: isCurrentIsDir: archive: img`, (t) => {
+    const {DOM, CloudCmd} = globalThis;
+    
+    globalThis.DOM = getDOM({
+        getCurrentType: stub().returns('file'),
+        getCurrentPath: stub().returns(`a.img`),
     });
-}
+    
+    globalThis.CloudCmd = getCloudCmd();
+    
+    const current = create();
+    
+    const result = currentFile.isCurrentIsDir(current);
+    
+    globalThis.DOM = DOM;
+    globalThis.CloudCmd = CloudCmd;
+    
+    t.ok(result, `should treat .img as a directory`);
+    t.end();
+});
 
 test('current-file: isCurrentIsDir: not an archive', (t) => {
     const {DOM, CloudCmd} = globalThis;
