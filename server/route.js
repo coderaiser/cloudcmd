@@ -9,7 +9,7 @@ import wraptile from 'wraptile';
 import {tryToCatch} from 'try-to-catch';
 import {tryCatch} from 'try-catch';
 import once from 'once';
-import pipe from 'pipe-io';
+import {pipe} from 'pipe-io';
 import {contentType} from 'mime-types';
 import * as CloudFunc from '#common/cloudfunc';
 import root from './root.js';
