@@ -1,3 +1,9 @@
+2026.12.02, v19.25.1
+
+fix:
+- 681f778c markup: value: escape </script> in raw script content
+- 8eb91fda entity: encode: &
+
 2026.12.02, v19.25.0
 
 feature:
