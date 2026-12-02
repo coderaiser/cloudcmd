@@ -1,12 +1,32 @@
 /* global DOM */
 /* global CloudCmd */
 import createElement from '@cloudcmd/create-element';
+import {extensions} from 'mime-types';
 import {getTitle, FS} from '#common/cloudfunc';
 import {encode, decode} from '#common/entity';
 
 let Title;
 
 const CURRENT_FILE = 'current-file';
+
+const ARCHIVE_EXTENSIONS = [
+    '.zip',
+    '.fat',
+    '.tar',
+    '.tar.gz',
+    '.tar.bz2',
+    '.rar',
+];
+
+const isArchivePath = (path) => {
+    for (const ext of ARCHIVE_EXTENSIONS) {
+        if (path.endsWith(ext))
+            return true;
+    }
+    
+    return false;
+};
+
 const encodeNBSP = (a) => a?.replace('\xa0', '&nbsp;');
 const decodeNBSP = (a) => a?.replace('&nbsp;', '\xa0');
 
@@ -293,10 +313,10 @@ export const isCurrentIsDir = (currentFile) => {
     const path = DOM.getCurrentPath(current);
     const fileType = DOM.getCurrentType(current);
     
-    const isZip = path.endsWith('.zip');
+    const isArchive = isArchivePath(path);
     const isDir = /^directory(-link)?/.test(fileType);
     
-    return isDir || isZip;
+    return isDir || isArchive;
 };
 
 export const getCurrentType = (currentFile) => {
@@ -309,3 +329,4 @@ export const getCurrentType = (currentFile) => {
     
     return type;
 };
+

@@ -13,6 +13,7 @@
 [EDWARD_KEYS]: https://github.com/cloudcmd/edward/#hot-keys "Edward Hot keys"
 [TERMUX]: https://termux.com "Termux"
 [INLY]: https://github.com/coderaiser/node-inly "Extract archive"
+[REDZIP]: https://github.com/coderaiser/redzip "Browse archives like directories"
 
 [DeployInstaPodsIMG]: https://img.shields.io/badge/deploy%20on-InstaPods-blue
 [DeployInstaPodsURL]: https://app.instapods.com/dashboard/pods/create?app=cloudcmd&ref=cloudcmd
@@ -35,6 +36,7 @@
 - Written in **JavaScript/Node.js**.
 - Built-in archives pack: **zip** and **tar.gz**.
 - Built-in archives extract: **zip**, **tar**, **gz**, **bz2**, **.tar.gz** and **.tar.bz2** (with help of [inly][INLY]).
+- Browse **zip**, **fat**, **tar**, **tar.gz**, **tar.bz2** and **rar** archives like regular directories, no extracting required (with help of [redzip][REDZIP]).
 
 ## Installation
 
