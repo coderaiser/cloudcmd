@@ -1,7 +1,6 @@
 /* global DOM */
 /* global CloudCmd */
 import createElement from '@cloudcmd/create-element';
-import {extensions} from 'mime-types';
 import {getTitle, FS} from '#common/cloudfunc';
 import {encode, decode} from '#common/entity';
 
@@ -329,4 +328,3 @@ export const getCurrentType = (currentFile) => {
     
     return type;
 };
-
