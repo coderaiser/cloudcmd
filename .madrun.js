@@ -31,6 +31,8 @@ export default {
     'fresh:lint': () => run('lint', '--fresh'),
     'lint:fresh': () => run('lint', '--fresh'),
     'fix:lint': async () => `putout --fix . && redlint fix`,
+    'lint:ai': () => 'ningen client common server bin test',
+    'fix:lint:ai': () => run('lint:ai', '--fix'),
     'lint:stream': () => run('lint', '-f stream'),
     'test': () => [testEnv, `tape '{test}/**/*.js' '{bin,client,static,common,server}/**/*.spec.js' -f fail`],
     'test:e2e': () => `tape 'test-e2e/server/**/*.js'`,

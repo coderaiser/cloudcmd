@@ -4,13 +4,15 @@ import * as Dialog from '#dom/dialog';
 import {FS} from '#common/cloudfunc';
 import * as Images from '#dom/images';
 
+const getWebkitEntry = (item) => item.webkitGetAsEntry();
+
 export const uploadDirectory = (items) => {
     if (items.length)
         Images.show('top');
     
     const entries = Array
         .from(items)
-        .map((item) => item.webkitGetAsEntry());
+        .map(getWebkitEntry);
     
     const dirPath = DOM.getCurrentDirPath();
     const path = dirPath.replace(/\/$/, '');

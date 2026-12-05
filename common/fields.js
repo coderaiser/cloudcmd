@@ -1,3 +1,4 @@
+const createEntry = (pick) => (field) => [field.id, pick(field)];
 const text = (value) => () => value;
 const sorted = (getName, id) => getName(id);
 const plain = (getName, id) => id;
@@ -44,7 +45,7 @@ export const fields = [{
     dotDot: text('--- --- ---'),
 }];
 
-const toValues = (pick) => Object.fromEntries(fields.map((field) => [field.id, pick(field)]));
+const toValues = (pick) => Object.fromEntries(fields.map(createEntry(pick)));
 
 export const getHeaderValues = (getName) => toValues(({id, header}) => header(getName, id));
 export const getDotDotValues = (context) => toValues(({dotDot}) => dotDot(context));

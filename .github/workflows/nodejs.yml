@@ -31,6 +31,13 @@ jobs:
         run: bun i --no-save
       - name: Init Madrun
         run: madrun --init
+      - name: Cache Ningen model
+        uses: actions/cache@v6
+        with:
+          path: ~/.node-llama-cpp/models
+          key: ningen-model-${{ runner.os }}-${{ hashFiles('package.json') }}
+      - name: Lint AI
+        run: redrun fix:lint:ai
       - name: Lint
         run: redrun fix:lint
       - name: Typos

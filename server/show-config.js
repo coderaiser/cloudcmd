@@ -3,15 +3,14 @@ import {
     getBorderCharacters,
 } from 'table';
 
+const createRow = (config) => (name) => [name, config[name]];
+
 export const showConfig = (config) => {
     check(config);
     
     const data = Object
         .keys(config)
-        .map((name) => [
-            name,
-            config[name],
-        ]);
+        .map(createRow(config));
     
     if (!data.length)
         return '';
