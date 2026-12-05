@@ -22,8 +22,8 @@
         "*.md": {
             "nodejs/convert-commonjs-to-esm": "on"
         },
-        ".webpack": {
-            "webpack": "on"
+        ".rspack": {
+            "rspack": "on"
         },
         "server": {
             "nodejs/remove-process-exit": "on"

@@ -13,8 +13,7 @@ now.json
 
 docker
 
-webpack.config.js
-cssnano.config.js
+*.config.js
 
 bin/release.js
 
