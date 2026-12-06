@@ -1,5 +1,8 @@
 {
-    "plugins": ["cloudcmd", "rspack"],
+    "plugins": [
+        "cloudcmd",
+        "rspack"
+    ],
     "ignore": [
         "*.md",
         "app.json",

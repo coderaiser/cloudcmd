@@ -168,11 +168,7 @@ test('cloudcmd: client: config: putout: form: change: the rule adds disabled', (
 });
 
 test('cloudcmd: client: config: putout: form: change: render count', (t) => {
-    const {
-        root,
-        form,
-        auth,
-    } = mount();
+    const {root, form, auth} = mount();
     
     root.handlers.change({
         target: auth,
