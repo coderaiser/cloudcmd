@@ -78,12 +78,14 @@ async function onGET({req, res, menuName, readFile, config}) {
 }
 
 function getError(error, source) {
+    const code = codeframe({
+        error,
+        source,
+        highlightCode: false,
+    });
+    
     return montag`
-        const e = Error(\`<pre>${codeframe({
-            error,
-            source,
-            highlightCode: false,
-        })}</pre>\`);
+        const e = Error(\`<pre>${code}</pre>\`);
         
         e.code = 'frame';
         
