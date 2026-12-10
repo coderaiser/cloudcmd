@@ -2,9 +2,10 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readFileSync} from 'node:fs';
 import {test, stub} from 'supertape';
+import {tryCatch} from 'try-catch';
 import {serveOnce} from 'serve-once';
 import {putout} from 'putout';
-import {userMenu} from './user-menu.js';
+import {userMenu, _resolveCwd} from './user-menu.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -57,6 +58,42 @@ test('cloudcmd: user menu: io.mv', async (t) => {
     });
     
     t.equal(body, fixtureMoveFix);
+    t.end();
+});
+
+test('cloudcmd: user menu: _resolveCwd: rejects traversal beyond root', (t) => {
+    const [e] = tryCatch(_resolveCwd, '/../../../../../../etc', '/home/user/root');
+    
+    t.match(e.message, 'beyond root', 'should reject the escape');
+    t.end();
+});
+
+test('cloudcmd: user menu: _resolveCwd: unconfined root passes dir through', (t) => {
+    const result = _resolveCwd('/tmp/some/dir', '');
+    
+    t.equal(result, '/tmp/some/dir', 'should not jail when root is empty');
+    t.end();
+});
+
+test('cloudcmd: user menu: traversal beyond root falls back to default menu', async (t) => {
+    const config = stub().returns(__dirname);
+    const userMenuFile = getUserMenuFile();
+    
+    const options = {
+        menuName: '.cloudcmd.menu.js',
+        config,
+    };
+    
+    const {request} = serveOnce(userMenu);
+    
+    // the project root (one level up from __dirname) really does contain a
+    // .cloudcmd.menu.js, so an unjailed `join(root, dir)` would have climbed
+    // straight to it instead of staying confined to the configured root
+    const {body} = await request.get(`/api/v1/user-menu?dir=/../../../../../../..`, {
+        options,
+    });
+    
+    t.notEqual(body, userMenuFile, 'should not read the project menu outside the configured root');
     t.end();
 });
 

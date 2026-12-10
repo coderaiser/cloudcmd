@@ -285,6 +285,13 @@ function onPUT({name, fs, moveFiles, config, body}, callback) {
         if (!files.from)
             return callback(body);
         
+        if (files.names) {
+            const errorNames = checkNames(files.names);
+            
+            if (errorNames)
+                return callback(errorNames);
+        }
+        
         pack(files.from, files.to, files.names, config, callback);
         break;
     

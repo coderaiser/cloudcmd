@@ -6,7 +6,7 @@ const rootFn = (dir, root, {webToWin = mellow.webToWin} = {}) => {
 };
 
 rootFn.resolve = (dir, rootDir) => {
-    const normalizedRoot = path.normalize(rootDir);
+    const normalizedRoot = path.normalize(rootDir || '/');
     const resolved = rootFn(dir, normalizedRoot);
     
     const sep = normalizedRoot.endsWith(path.sep) ? '' : path.sep;

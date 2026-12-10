@@ -1,11 +1,13 @@
 import {homedir} from 'node:os';
 import {readFile as _readFile} from 'node:fs/promises';
-import {join} from 'node:path';
+import {join, normalize} from 'node:path';
 // warm up worker cache
 import {montag} from 'montag';
 import {tryToCatch} from 'try-to-catch';
+import {tryCatch} from 'try-catch';
 import currify from 'currify';
 import {putout, codeframe} from 'putout';
+import root from './root.js';
 
 // warm up worker cache
 transpile('');
@@ -30,6 +32,12 @@ export const userMenu = currify(async ({menuName, readFile = _readFile, config},
     next();
 });
 
+function resolveCwd(dir, rootDir) {
+    return root.resolve(dir, rootDir);
+}
+
+export const _resolveCwd = resolveCwd;
+
 async function onGET({req, res, menuName, readFile, config}) {
     const {dir} = req.query;
     const url = req.url.replace(PREFIX, '');
@@ -39,11 +47,19 @@ async function onGET({req, res, menuName, readFile, config}) {
             readFile,
         });
     
+    const rootDir = config('root');
+    const [errorCwd, cwd] = tryCatch(resolveCwd, dir, rootDir);
+    
+    if (errorCwd)
+        return await sendDefaultMenu(res, {
+            readFile,
+        });
+    
     const {findUp} = await import('find-up');
     
-    const cwd = join(config('root'), dir);
     const [errorFind, currentMenuPath] = await tryToCatch(findUp, [menuName], {
         cwd,
+        stopAt: normalize(rootDir || '/'),
     });
     
     if (errorFind && errorFind.code !== 'ENOENT')

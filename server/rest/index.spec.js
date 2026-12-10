@@ -279,6 +279,44 @@ const {request} = serveOnce(cloudcmd, {
     configManager: cloudcmd.createConfigManager(),
 });
 
+test('rest: onPUT: pack: should reject unsafe name', async (t) => {
+    const callback = stub();
+    
+    await _onPUT({
+        name: '/pack',
+        body: JSON.stringify({
+            from: '/a',
+            to: '/a.zip',
+            names: ['../../outside/secret.txt'],
+        }),
+        config: () => '/root',
+    }, callback);
+    
+    const [error] = callback.args[0];
+    
+    t.ok(error, 'should call callback with error');
+    t.end();
+});
+
+test('rest: onPUT: pack: should reject non-array names', async (t) => {
+    const callback = stub();
+    
+    await _onPUT({
+        name: '/pack',
+        body: JSON.stringify({
+            from: '/a',
+            to: '/a.zip',
+            names: '../../outside/secret.txt',
+        }),
+        config: () => '/root',
+    }, callback);
+    
+    const [error] = callback.args[0];
+    
+    t.ok(error, 'should call callback with error');
+    t.end();
+});
+
 test('cloudcmd: rest: put: too large', async (t) => {
     const body = JSON.stringify({
         names: [
