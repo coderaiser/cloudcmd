@@ -1,3 +1,14 @@
+2026.12.10, v19.25.2
+
+fix:
+- 35b37b5f server: brute force
+- b5e7adac server: rm useless /public handling
+- 1ddf484f root: confine user-menu and pack names to configured --root
+
+feature:
+- 5a17605a cloudcmd: eslint-plugin-putout v32.0.0
+- 04e105ba cloudcmd: client: dom: current-file: img support
+
 2026.12.02, v19.25.1
 
 fix:
