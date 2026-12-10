@@ -3,9 +3,13 @@ import {spawn} from 'node:child_process';
 import {Buffer} from 'node:buffer';
 import {test} from 'supertape';
 
-const basic = (name, pass) => `Basic ${Buffer
-    .from(`${name}:${pass}`)
-    .toString('base64')}`;
+const basic = (name, pass) => {
+    const credentials = Buffer
+        .from(`${name}:${pass}`)
+        .toString('base64');
+    
+    return `Basic ${credentials}`;
+};
 
 test('cloudcmd: server: bruteforce: rotating x-forwarded-for: should be locked out', async (t) => {
     const PORT = 3002;
