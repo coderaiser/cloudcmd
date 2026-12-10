@@ -141,3 +141,19 @@ test('cloudcmd: socket: auth toggled on at runtime: should reject without creden
     t.notOk(result);
     t.end();
 });
+
+test('cloudcmd: socket: auth enabled: should lock out guessing handshakes, not only HTTP', async (t) => {
+    const {url, close} = await start({
+        auth: true,
+    });
+    
+    for (let i = 0; i < 30; i++)
+        await connect(url, basic('root', `wrong${i}`));
+    
+    const right = await connect(url, basic('root', 'secret'));
+    
+    await close();
+    
+    t.notOk(right, 'right password is refused while locked');
+    t.end();
+});

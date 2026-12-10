@@ -13,6 +13,7 @@ import compression from 'compression';
 import tryRequire from 'tryrequire';
 import {cloudcmd} from '#server/cloudcmd';
 import exit from './exit.js';
+import {getTrustProxy} from './trust-proxy.js';
 
 const RATE_LIMIT = 1000;
 const RATE_WINDOW = 15 * 60 * 1000;
@@ -58,7 +59,7 @@ export default async (options, config) => {
         limit: RATE_LIMIT,
     });
     
-    app.set('trust proxy', 1);
+    app.set('trust proxy', getTrustProxy(process.env));
     
     app.use(compression());
     app.use(limiter);
