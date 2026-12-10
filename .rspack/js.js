@@ -36,17 +36,7 @@ const noParse = (a) => a.endsWith('.spec.js');
 const rules = [{
     test: /sw\/sw\.js$/,
     exclude: /node_modules/,
-    loader: 'builtin:swc-loader',
-    options: {
-        jsc: {
-            parser: {
-                syntax: 'ecmascript',
-            },
-        },
-        env: {
-            targets: 'defaults',
-        },
-    },
+    loader: 'babel-loader',
 }, {
     test: /\.[mc]?js$/,
     resolve: {

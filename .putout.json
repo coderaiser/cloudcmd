@@ -28,6 +28,9 @@
         ".rspack": {
             "rspack": "on"
         },
+        ".rspack/js.js": {
+            "rspack/apply-swc-loader": "off"
+        },
         "server": {
             "nodejs/remove-process-exit": "on"
         },
