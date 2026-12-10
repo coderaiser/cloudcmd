@@ -39,6 +39,7 @@ test('cloudcmd: trust-proxy: number: should be hop count', (t) => {
     const result = getTrustProxy({
         CLOUDCMD_TRUST_PROXY: '1',
     });
+    
     const expected = 1;
     
     t.equal(result, expected);
@@ -49,6 +50,7 @@ test('cloudcmd: trust-proxy: "true": should not trust every hop', (t) => {
     const result = getTrustProxy({
         CLOUDCMD_TRUST_PROXY: 'true',
     });
+    
     const expected = 1;
     
     t.equal(result, expected);
@@ -59,6 +61,7 @@ test('cloudcmd: trust-proxy: subnet name or cidr: should pass through', (t) => {
     const result = getTrustProxy({
         CLOUDCMD_TRUST_PROXY: 'loopback, 10.0.0.0/8',
     });
+    
     const expected = 'loopback, 10.0.0.0/8';
     
     t.equal(result, expected);

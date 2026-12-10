@@ -1,6 +1,7 @@
 import httpAuth from 'http-auth';
 import criton from 'criton';
 
+const isGreaterThanBorder = (border) => (time) => time > border;
 const MAX_FAILURES = 20;
 const FAILURE_WINDOW = 15 * 60 * 1000;
 const TOO_MANY_REQUESTS = 429;
@@ -32,7 +33,7 @@ function createFailures({maxFailures, windowMs, now}) {
     
     const prune = () => {
         const border = now() - windowMs;
-        times = times.filter((time) => time > border);
+        times = times.filter(isGreaterThanBorder(border));
     };
     
     return {
