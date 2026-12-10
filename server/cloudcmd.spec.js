@@ -1,5 +1,6 @@
 import path, {dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import net from 'node:net';
 import {serveOnce} from 'serve-once';
 import {test, stub} from 'supertape';
 import cloudcmd, {
@@ -343,5 +344,67 @@ test('cloudcmd: auth: deepword: fs api: should require authentication', async (t
     const expected = [401, 401, 401];
     
     t.deepEqual(result, expected);
+    t.end();
+});
+
+function rawRequest(port, path) {
+    return new Promise((resolve, reject) => {
+        const socket = net.connect(port, '127.0.0.1', () => {
+            socket.write(`GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n`);
+        });
+        
+        let data = '';
+        
+        socket.on('data', (chunk) => {
+            data += chunk;
+        });
+        
+        socket.on('error', reject);
+        
+        socket.on('end', () => {
+            const [statusLine, ...rest] = data.split('\r\n\r\n');
+            const [, status] = /HTTP\/1\.1 (\d+)/.exec(statusLine) || [];
+            
+            resolve({
+                status: Number(status),
+                body: rest.join('\r\n\r\n'),
+            });
+        });
+    });
+}
+
+test('cloudcmd: auth: public bypass: should not leak config.json via traversal', async (t) => {
+    const {port, done} = await connect({
+        config: {
+            auth: true,
+            username: 'root',
+            password: 'secret',
+            dropbox: false,
+        },
+    });
+    
+    const {status} = await rawRequest(port, '/public/../json/config.json');
+    
+    await done();
+    
+    t.equal(status, 401, 'should require authentication');
+    t.end();
+});
+
+test('cloudcmd: auth: public bypass: should not leak config.json via encoded traversal', async (t) => {
+    const {port, done} = await connect({
+        config: {
+            auth: true,
+            username: 'root',
+            password: 'secret',
+            dropbox: false,
+        },
+    });
+    
+    const {status} = await rawRequest(port, '/public/%2e%2e/json/config.json');
+    
+    await done();
+    
+    t.equal(status, 401, 'should require authentication');
     t.end();
 });
