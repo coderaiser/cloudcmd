@@ -1,13 +1,15 @@
 import {run, cutEnv} from 'madrun';
 import {defineEnv} from 'supertape/env';
 
+const env = {
+    NODE_OPTIONS: '--localstorage-file /tmp/cloudcmd-localstorage',
+};
+
 const testEnv = defineEnv({
     timeout: 7000,
     css: true,
 }, {
-    env: {
-        NODE_OPTIONS: '--localstorage-file /tmp/cloudcmd-localstorage',
-    },
+    env,
 });
 
 const buildEnv = {
