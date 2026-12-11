@@ -19,6 +19,15 @@ const ARCHIVE_EXTENSIONS = [
     '.dropbox',
 ];
 
+const isInsideArchivePath = (path) => {
+    for (const ext of ARCHIVE_EXTENSIONS) {
+        if (RegExp(`${ext}/`).test(path))
+            return true;
+    }
+    
+    return false;
+};
+
 const isArchivePath = (path) => {
     for (const ext of ARCHIVE_EXTENSIONS) {
         if (path.endsWith(ext))
@@ -314,8 +323,12 @@ export const isCurrentIsDir = (currentFile) => {
     const path = DOM.getCurrentPath(current);
     const fileType = DOM.getCurrentType(current);
     
-    const isArchive = isArchivePath(path);
     const isDir = /^directory(-link)?/.test(fileType);
+    
+    if (isInsideArchivePath(path))
+        return isDir;
+    
+    const isArchive = isArchivePath(path);
     
     return isDir || isArchive;
 };

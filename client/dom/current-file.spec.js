@@ -271,13 +271,32 @@ test(`current-file: isCurrentIsDir: archive: img`, (t) => {
     globalThis.CloudCmd = getCloudCmd();
     
     const current = create();
-    
     const result = currentFile.isCurrentIsDir(current);
     
     globalThis.DOM = DOM;
     globalThis.CloudCmd = CloudCmd;
     
     t.ok(result, `should treat .img as a directory`);
+    t.end();
+});
+
+test(`current-file: isCurrentIsDir: archive: img: inside zip`, (t) => {
+    const {DOM, CloudCmd} = globalThis;
+    
+    globalThis.DOM = getDOM({
+        getCurrentType: stub().returns('file'),
+        getCurrentPath: stub().returns(`/a.zip/b.img`),
+    });
+    
+    globalThis.CloudCmd = getCloudCmd();
+    
+    const current = create();
+    const result = currentFile.isCurrentIsDir(current);
+    
+    globalThis.DOM = DOM;
+    globalThis.CloudCmd = CloudCmd;
+    
+    t.notOk(result, `should not treat .img as a directory`);
     t.end();
 });
 
