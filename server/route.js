@@ -23,6 +23,21 @@ const require = createRequire(import.meta.url);
 const {stringify} = JSON;
 const {FS} = CloudFunc;
 
+const DOWNLOAD_ONLY_EXTENSIONS = new Set([
+    '.html',
+    '.htm',
+    '.xhtml',
+    '.xht',
+    '.svg',
+    '.svgz',
+    '.xml',
+    '.js',
+    '.mjs',
+    '.cjs',
+]);
+
+const isDownloadOnly = (ext) => DOWNLOAD_ONLY_EXTENSIONS.has(ext.toLowerCase());
+
 const sendIndex = (params, data) => {
     const ponseParams = {
         ...params,
@@ -106,10 +121,15 @@ async function route({config, options, request, response}) {
     }
     
     const {contentLength} = stream;
-    
+    const ext = extname(fullPath);
+
     response.setHeader('Content-Length', contentLength);
-    response.setHeader('Content-Type', contentType(extname(fullPath)));
-    
+    response.setHeader('Content-Type', contentType(ext));
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+
+    if (isDownloadOnly(ext))
+        response.setHeader('Content-Disposition', 'attachment');
+
     await pipe([stream, response]);
 }
 

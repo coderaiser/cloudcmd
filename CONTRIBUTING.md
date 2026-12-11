@@ -1,3 +1,8 @@
+## Code Style
+
+- Never write comments;
+- use `for...of` instead of array methods;
+
 ## Commit
 
 Format of the commit message: **type(scope) subject**

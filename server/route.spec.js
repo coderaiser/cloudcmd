@@ -475,7 +475,7 @@ test('cloudcmd: route: read: root', async (t) => {
     const expected = ['/hello/route.js', {
         root,
     }];
-    
+
     t.calledWith(read, expected);
     t.end();
 });
