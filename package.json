@@ -89,7 +89,7 @@
   },
   "subdomain": "cloudcmd",
   "dependencies": {
-    "@cloudcmd/dropbox": "^5.0.3",
+    "@cloudcmd/dropbox": "^6.0.0",
     "@cloudcmd/fileop": "^9.1.1",
     "@cloudcmd/move-files": "^9.0.1",
     "@cloudcmd/read-files-sync": "^2.0.0",
