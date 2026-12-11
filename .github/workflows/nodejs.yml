@@ -49,6 +49,15 @@ jobs:
           message: "chore: ${{ env.NAME }}: actions: lint ☘️"
       - name: Build
         run: redrun build
+      - name: Test
+        run: redrun test
+      - name: Coverage
+        run: redrun coverage coverage:report
+      - name: Coveralls
+        uses: coverallsapp/github-action@v2
+        continue-on-error: true
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Cache Playwright browsers
         uses: actions/cache@v6
         with:
@@ -67,12 +76,3 @@ jobs:
           name: e2e-test-results-node-${{ matrix.node-version }}
           path: test-results/
           retention-days: 14
-      - name: Test
-        run: redrun test
-      - name: Coverage
-        run: redrun coverage coverage:report
-      - name: Coveralls
-        uses: coverallsapp/github-action@v2
-        continue-on-error: true
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
