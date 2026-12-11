@@ -1,3 +1,11 @@
+2026.12.11, v19.25.3
+
+fix:
+- 5a15f1cc server: Added X-Content-Type-Options: nosniff
+
+feature:
+- 9042f398 cloudcmd: @cloudcmd/dropbox v5.0.3
+
 2026.12.10, v19.25.2
 
 fix:
