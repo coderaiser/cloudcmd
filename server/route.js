@@ -122,14 +122,14 @@ async function route({config, options, request, response}) {
     
     const {contentLength} = stream;
     const ext = extname(fullPath);
-
+    
     response.setHeader('Content-Length', contentLength);
     response.setHeader('Content-Type', contentType(ext));
     response.setHeader('X-Content-Type-Options', 'nosniff');
-
+    
     if (isDownloadOnly(ext))
         response.setHeader('Content-Disposition', 'attachment');
-
+    
     await pipe([stream, response]);
 }
 

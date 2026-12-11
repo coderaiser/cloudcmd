@@ -2,6 +2,7 @@ import path, {dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Readable} from 'node:stream';
 import fs from 'node:fs';
+import * as realWin32 from 'win32';
 import {tryToCatch} from 'try-to-catch';
 import {test, stub} from 'supertape';
 import {serveOnce} from 'serve-once';
@@ -255,7 +256,7 @@ test('cloudcmd: route: sendIndex: encode', async (t) => {
     
     const {body} = await request.get('/');
     
-    cloudcmd.depStore();
+    cloudcmd.depStore('win32', realWin32);
     
     t.match(body, nameEncoded, 'should encode name');
     t.end();
@@ -289,7 +290,7 @@ test('cloudcmd: route: sendIndex: encode: not encoded', async (t) => {
     const {request} = serveOnce(cloudcmd);
     const {body} = await request.get('/');
     
-    cloudcmd.depStore();
+    cloudcmd.depStore('win32', realWin32);
     
     t.notOk(body.includes(name), 'should not put not encoded name');
     t.end();
@@ -325,7 +326,7 @@ test('cloudcmd: route: sendIndex: ddos: render', async (t) => {
     
     const {status} = await request.get('/');
     
-    cloudcmd.depStore();
+    cloudcmd.depStore('win32', realWin32);
     
     t.equal(status, 200, 'should not hang up');
     t.end();
@@ -470,12 +471,12 @@ test('cloudcmd: route: read: root', async (t) => {
     });
     
     await request.get('/fs/route.js');
-    cloudcmd.depStore();
+    cloudcmd.depStore('win32', realWin32);
     
     const expected = ['/hello/route.js', {
         root,
     }];
-
+    
     t.calledWith(read, expected);
     t.end();
 });
