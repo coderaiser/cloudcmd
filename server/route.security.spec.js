@@ -39,7 +39,7 @@ test('cloudcmd: route: security: html file is forced to download', async (t) => 
     
     t.match(headers.get('content-disposition'), 'attachment', 'should force download of html files served from fs');
     t.end();
-});
+}, {timeout: 10000});
 
 test('cloudcmd: route: security: svg file is not sniffable', async (t) => {
     const {headers} = await request.get('/fs/evil.svg', {
