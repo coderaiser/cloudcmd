@@ -16,6 +16,7 @@ const ARCHIVE_EXTENSIONS = [
     '.tar.gz',
     '.tar.bz2',
     '.rar',
+    '.dropbox',
 ];
 
 const isArchivePath = (path) => {
