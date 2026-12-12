@@ -12,7 +12,6 @@ test('cloudcmd: rest: rename', async (t) => {
     };
     
     const vol = Volume.fromJSON(volume, '/');
-    
     const unionFS = ufs
         .use(vol)
         .use(fs);
@@ -99,7 +98,6 @@ test('cloudcmd: rest: rename: path traversal: to', async (t) => {
     };
     
     const vol = Volume.fromJSON(volume, '/');
-    
     const unionFS = ufs
         .use(vol)
         .use(fs);
@@ -133,7 +131,6 @@ test('cloudcmd: rest: rename: path traversal: from', async (t) => {
     };
     
     const vol = Volume.fromJSON(volume, '/');
-    
     const unionFS = ufs
         .use(vol)
         .use(fs);

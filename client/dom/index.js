@@ -236,7 +236,6 @@ export function getCurrentDate(currentFile) {
  */
 export function getCurrentSize(currentFile) {
     const current = currentFile || DOM.getCurrentFile();
-    
     /* если это папка - возвращаем слово dir вместо размера*/
     const size = DOM
         .getByDataName('js-size', current)

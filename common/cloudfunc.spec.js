@@ -45,7 +45,6 @@ test('cloudfunc: buildFromJSON: ..', (t) => {
     
     const $ = cheerio.load(html);
     const el = $('[data-name="js-file-Li4="]');
-    
     const result = el
         .find('[data-name="js-name"]')
         .text();
@@ -174,7 +173,6 @@ test('cloudfunc: buildFromJSON: showDotFiles: false', (t) => {
     
     const $ = cheerio.load(html);
     const el = $('[data-name="js-file-LmZsb3BweQ=="]');
-    
     const result = el
         .find('[data-name="js-name"]')
         .text();
@@ -207,7 +205,6 @@ test('cloudfunc: buildFromJSON: name: {{ }}', (t) => {
     
     const $ = cheerio.load(html);
     const el = $('[data-name="js-file-JTdCJTdCJTdEJTdE"]');
-    
     const result = el
         .find('[data-name="js-name"]')
         .text();
@@ -352,7 +349,6 @@ test('cloudfunc: buildFromJSON: formatDate', (t) => {
     
     const $ = cheerio.load(html);
     const el = $('[data-name="js-file-JTdCJTdCJTdEJTdE"]');
-    
     const result = el
         .find('[data-name="js-date"]')
         .text();

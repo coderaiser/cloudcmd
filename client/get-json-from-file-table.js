@@ -9,7 +9,6 @@ export const getJsonFromFileTable = () => {
     const Info = DOM.CurrentInfo;
     const path = DOM.getCurrentDirPath();
     const infoFiles = Info.files || [];
-    
     const files = infoFiles
         .filter(notParent)
         .map(parse);
