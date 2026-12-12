@@ -15,10 +15,12 @@ export const escapeRegExp = (str) => {
  * get regexp from wild card
  */
 export const getRegExp = (wildcard) => {
-    const escaped = `^${wildcard // search from start of line
+    const wildcardSegment = wildcard // search from start of line
         .replace(/\./g, '\\.')
         .replace(/\*/g, '.*')
-        .replace('?', '.?')}$`;
+        .replace('?', '.?');
+    
+    const escaped = `^${wildcardSegment}$`;
     
     // search to end of line
     return RegExp(escaped);

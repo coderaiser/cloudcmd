@@ -76,9 +76,13 @@ test('cloudcmd: auth: traversal under /public/: should still require authenticat
     t.end();
 });
 
-const basicHeader = (name, pass) => `Basic ${Buffer
-    .from(`${name}:${pass}`)
-    .toString('base64')}`;
+const basicHeader = (name, pass) => {
+    const encodedString = Buffer
+        .from(`${name}:${pass}`)
+        .toString('base64');
+    
+    return `Basic ${encodedString}`;
+};
 
 const createAuthConfig = () => (name) => ({
     auth: true,

@@ -8,9 +8,13 @@ import cloudcmd, {
     createConfigManager,
 } from '#server/cloudcmd';
 
-const basic = (name, pass) => `Basic ${Buffer
-    .from(`${name}:${pass}`)
-    .toString('base64')}`;
+const basic = (name, pass) => {
+    const encodedString = Buffer
+        .from(`${name}:${pass}`)
+        .toString('base64');
+    
+    return `Basic ${encodedString}`;
+};
 
 async function start({auth}) {
     const config = createConfigManager();

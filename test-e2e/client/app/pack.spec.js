@@ -14,7 +14,14 @@ test('PCK-01: Alt+F5 packs a directory', async ({page, server}) => {
     await page.keyboard.press('Alt+F5');
     
     await expect
-        .poll(async () => (await list(server.root)).some((name) => name.startsWith('dir1.') && name !== 'dir1'))
+        .poll(async () => {
+            for (const name of await list(server.root)) {
+                if (name.startsWith('dir1.') && name !== 'dir1')
+                    return true;
+            }
+            
+            return false;
+        })
         .toBe(true);
 });
 

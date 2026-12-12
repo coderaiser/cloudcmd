@@ -15,7 +15,6 @@ const algo = configFn('algo');
 
 const USERNAME = 'admin';
 const PASSWORD = 'hunter2';
-
 const BASIC = Buffer
     .from(`${USERNAME}:${PASSWORD}`)
     .toString('base64');

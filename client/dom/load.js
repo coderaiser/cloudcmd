@@ -21,7 +21,6 @@ export function getIdBySrc(src) {
     
     const num = src.lastIndexOf('/') + 1;
     const sub = src.substr(src, num);
-    
     const id = src
         .replace(sub, '')
         .replace(/\./g, '-');
