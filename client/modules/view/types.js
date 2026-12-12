@@ -64,10 +64,12 @@ async function detectType(path) {
     });
     
     for (const [name, value] of headers) {
+        const fileExtension = value
+            .split('/')
+            .pop();
+        
         if (name === 'content-type')
-            return `.${value
-                .split('/')
-                .pop()}`;
+            return `.${fileExtension}`;
     }
     
     return '';

@@ -10,7 +10,10 @@ import {
 } from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {test as base, expect} from '@playwright/test';
+import {
+    test as base,
+    expect,
+} from '@playwright/test';
 
 const FIXTURE = path.resolve('test-e2e/client/fixture');
 const PACK_ZIP = path.resolve('test/fixture/pack.zip');
@@ -39,9 +42,10 @@ const waitForServer = async (url, child) => {
                 return;
         } catch {
             // server is not ready yet
-        }
-        
-        await new Promise((resolve) => setTimeout(resolve, 100));
+}
+
+
+                await new Promise((resolve) => setTimeout(resolve, 100));
     }
     
     throw Error(`cloudcmd did not start: ${url}`);
@@ -63,9 +67,15 @@ const seed = async (root) => {
 
 export const test = base.extend({
     // Extra cloudcmd flags. Override with test.use({flags: [...]}).
-    flags: [[], {option: true}],
+    flags: [
+        [], {
+            option: true,
+        },
+    ],
     // Extra files. Override with test.use({extraFiles: {'name': 'content'}}).
-    extraFiles: [{}, {option: true}],
+    extraFiles: [{}, {
+        option: true,
+    }],
     
     server: async ({flags, extraFiles}, use, testInfo) => {
         const dir = await mkdtemp(path.join(tmpdir(), 'cloudcmd-e2e-'));
@@ -81,6 +91,7 @@ export const test = base.extend({
         
         const port = await getFreePort();
         const url = `http://127.0.0.1:${port}`;
+        
         const child = spawn(process.execPath, [
             BIN,
             '--no-open',
@@ -99,6 +110,7 @@ export const test = base.extend({
         });
         
         let log = '';
+        
         const onData = (data) => {
             log += data;
         };
@@ -108,7 +120,11 @@ export const test = base.extend({
         
         try {
             await waitForServer(url, child);
-            await use({root, url, home});
+            await use({
+                root,
+                url,
+                home,
+            });
         } finally {
             child.kill();
             
@@ -130,4 +146,6 @@ export const test = base.extend({
     },
 });
 
-export {expect};
+export {
+    expect,
+};
