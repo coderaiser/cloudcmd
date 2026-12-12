@@ -1,3 +1,10 @@
+2026.12.12, v19.25.4
+
+feature:
+- ed38743c client: current-file: prevent nesting archives traversal
+- a14fc6d8 cloudcmd: client: current-file: dropbox
+- 0b203822 cloudcmd: @cloudcmd/dropbox v6.0.0
+
 2026.12.11, v19.25.3
 
 fix:

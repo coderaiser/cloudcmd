@@ -1,4 +1,4 @@
-# Cloud Commander v19.25.3
+# Cloud Commander v19.25.4
 
 ### [Main][MainURL] [Blog][BlogURL] [Demo][DemoURL] [Deploy](#deploy)
 
@@ -1126,6 +1126,7 @@ There are a lot of ways to be involved in `Cloud Commander` development:
 
 ## Version history
 
+- *2026.12.12*, **[v19.25.4](//github.com/coderaiser/cloudcmd/releases/tag/v19.25.4)**
 - *2026.12.11*, **[v19.25.3](//github.com/coderaiser/cloudcmd/releases/tag/v19.25.3)**
 - *2026.12.10*, **[v19.25.2](//github.com/coderaiser/cloudcmd/releases/tag/v19.25.2)**
 - *2026.12.02*, **[v19.25.1](//github.com/coderaiser/cloudcmd/releases/tag/v19.25.1)**
