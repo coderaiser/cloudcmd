@@ -1,3 +1,9 @@
+2026.12.14, v20.0.1
+
+fix:
+- 898a4c25 package: engines: node v24.24.0
+- 763cb6e5 config: menu: aleman -> lunes
+
 2026.12.14, v20.0.0
 
 feature:
