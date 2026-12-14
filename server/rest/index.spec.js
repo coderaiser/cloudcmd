@@ -146,15 +146,63 @@ test('rest: rename: no to', (t) => {
     t.end();
 });
 
-test('rest: rename: success', (t) => {
+test('rest: rename: success: fs.promises.rename', async (t) => {
     const callback = stub();
     const fs = {
-        rename: stub(),
+        promises: {
+            rename: stub(
+                stub().resolves(),
+            ),
+        },
     };
     
-    _rename('/root', 'from', 'to', fs, callback);
+    await _rename('/root', 'from', 'to', fs, callback);
     
-    t.calledWith(fs.rename, ['/root/from', '/root/to', callback], 'should call fs.rename');
+    t.calledWith(fs.promises.rename, ['/root/from', '/root/to']);
+    t.end();
+});
+
+test('rest: rename: success: callback', async (t) => {
+    const callback = stub();
+    const fs = {
+        promises: {
+            rename: stub(
+                stub().resolves(),
+            ),
+        },
+    };
+    
+    await _rename('/root', 'from', 'to', fs, callback);
+    
+    const msg = _formatMsg('rename', {
+        from: 'from',
+        to: 'to',
+    });
+    
+    t.calledWith(callback, [null, msg]);
+    t.end();
+});
+
+test('rest: rename: error', async (t) => {
+    const error = Error('x');
+    const callback = stub();
+    
+    const fs = {
+        promises: {
+            rename: stub(
+                stub().rejects(error),
+            ),
+        },
+    };
+    
+    await _rename('/root', 'from', 'to', fs, callback);
+    
+    const msg = _formatMsg('rename', {
+        from: 'from',
+        to: 'to',
+    });
+    
+    t.calledWith(callback, [error, msg]);
     t.end();
 });
 

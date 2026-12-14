@@ -12,11 +12,13 @@ import * as ponse from 'ponse';
 import {copymitter} from 'copymitter';
 import {moveFiles as _moveFiles} from '@cloudcmd/move-files';
 import {tryCatch} from 'try-catch';
+import {tryToCatch} from 'try-to-catch';
 import * as CloudFunc from '#common/cloudfunc';
 import {MAX_BODY_SIZE} from '../limits.js';
 import root from '../root.js';
 import markdown from '../markdown/index.js';
 import info from './info.js';
+import {renameFile} from './rename-file.js';
 
 const isUndefined = (a) => typeof a === 'undefined';
 const isRootAll = (root, names) => names.some(isRootWin32(root));
@@ -106,8 +108,8 @@ function sendData(params, {fs, config, moveFiles}, callback) {
         return pullout(p.request, 'string', {
             limit: MAX_BODY_SIZE,
         })
-            .then((body) => {
-                onPUT({
+            .then(async (body) => {
+                await onPUT({
                     name: p.name,
                     fs,
                     moveFiles,
@@ -199,7 +201,7 @@ const getRenameMsg = (from, to) => {
 
 export const _onPUT = onPUT;
 
-function onPUT({name, fs, moveFiles, config, body}, callback) {
+async function onPUT({name, fs, moveFiles, config, body}, callback) {
     checkPut(name, body, callback);
     
     const cmd = getCMD(name);
@@ -247,7 +249,7 @@ function onPUT({name, fs, moveFiles, config, body}, callback) {
     }
     
     case 'rename':
-        return rename(rootDir, files.from, files.to, fs, callback);
+        return await rename(rootDir, files.from, files.to, fs, callback);
     
     case 'copy': {
         if (!files.from || !files.names || !files.to)
@@ -329,7 +331,7 @@ function checkNames(names) {
     return UserError('"names" should contain only file names without path separators');
 }
 
-function rename(rootDir, from, to, fs, callback) {
+async function rename(rootDir, from, to, fs, callback) {
     if (!from)
         return callback(UserError('"from" should be filled'));
     
@@ -349,7 +351,12 @@ function rename(rootDir, from, to, fs, callback) {
     if (errorTo)
         return callback(errorTo);
     
-    return fs.rename(fromRooted, toRooted, fn);
+    const [error] = await tryToCatch(renameFile, fromRooted, toRooted, {
+        overwrite: true,
+        fs,
+    });
+    
+    fn(error);
 }
 
 export const _rename = rename;
