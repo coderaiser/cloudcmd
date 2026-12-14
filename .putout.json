@@ -10,7 +10,14 @@
         "fixture*"
     ],
     "rules": {
-        "package-json/add-type": "off"
+        "package-json/add-type": "off",
+        "github/set-node-versions": ["on", {
+            "versions": [
+                "24.x",
+                "26.x",
+                ">= 27.0.0-alpha.0 <= 27.x"
+            ]
+        }]
     },
     "match": {
         "test-e2e": {
