@@ -15,7 +15,7 @@ RUN apk update && \
     ln -s ~/.bun/bin/bun /usr/local/bin/bun && \
     chmod +x /usr/local/bin/bun && \
     bun r gritty --omit dev && \
-    bun i gritty --omit dev && \
+    npm_config_build_from_source=true bun i gritty --omit dev && \
     bun pm cache rm && \
     apk del make g++ python3 && \
     rm -rf /usr/include /tmp/* /var/cache/apk/*
