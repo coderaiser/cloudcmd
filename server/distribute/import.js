@@ -9,6 +9,13 @@ import * as env from '../env.js';
 
 const isUndefined = (a) => typeof a === 'undefined';
 
+const second = 1000;
+const minute = 60 * second;
+
+const defaultImportTimeout = 5 * second;
+const defaultImportReconnectionDelay = 5 * second;
+const defaultImportReconnectionDelayMax = 5 * minute;
+
 const noop = () => {};
 const forEachKey = currify(_forEachKey);
 
@@ -92,6 +99,9 @@ export const distributeImport = (config, options, fn) => {
     const url = `${importUrl}/distribute?${query}`;
     
     const socket = io.connect(url, {
+        timeout: defaultImportTimeout,
+        reconnectionDelay: defaultImportReconnectionDelay,
+        reconnectionDelayMax: defaultImportReconnectionDelayMax,
         ...options,
         rejectUnauthorized: false,
     });
