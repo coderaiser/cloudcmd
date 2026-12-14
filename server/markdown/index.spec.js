@@ -130,11 +130,11 @@ test('cloudcmd: markdown: zip', async (t) => {
 
 test('cloudcmd: markdown: relative: path traversal', async (t) => {
     const configManager = cloudcmd.createConfigManager();
-    const sandboxDir = fs.mkdtempSync(join(tmpdir(), 'cloudcmd-test-'));
+    using sandbox = fs.mkdtempDisposableSync(join(tmpdir(), 'cloudcmd-test-'));
     
     const config = {
         auth: false,
-        root: sandboxDir,
+        root: sandbox.path,
     };
     
     const {request} = serveOnce(cloudcmd, {
@@ -143,8 +143,6 @@ test('cloudcmd: markdown: relative: path traversal', async (t) => {
     });
     
     const {body} = await request.get('/api/v1/markdown/..%2f..%2f..%2fetc%2fpasswd?relative');
-    
-    fs.rmdirSync(sandboxDir);
     
     t.match(body, 'beyond root', 'should reject url-encoded traversal');
     t.end();

@@ -1,6 +1,7 @@
 import path, {dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Readable} from 'node:stream';
+import {tmpdir} from 'node:os';
 import fs from 'node:fs';
 import * as realWin32 from 'win32';
 import {test, stub} from 'supertape';
@@ -179,8 +180,9 @@ test('cloudcmd: route: keys panel', async (t) => {
 });
 
 test('cloudcmd: route: symlink', async (t) => {
+    using tmp = fs.mkdtempDisposableSync(path.join(tmpdir(), 'cloudcmd-symlink-'));
     const emptyDir = path.join(fixtureDir, 'empty-dir');
-    const root = fixtureDir;
+    const root = tmp.path;
     const symlink = path.join(root, 'symlink-dir');
     
     const config = {
@@ -196,8 +198,6 @@ test('cloudcmd: route: symlink', async (t) => {
     const {body} = await request.get('/fs/symlink-dir', {
         options,
     });
-    
-    fs.unlinkSync(symlink);
     
     t.ok(body.length, 'should return html document');
     t.end();

@@ -1,6 +1,6 @@
 import {
     copyFile,
-    mkdtemp,
+    mkdtempDisposable,
     writeFile,
 } from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -48,15 +48,15 @@ const readText = async (path) => {
 };
 
 const createTmp = async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'cloudcmd-rename-'));
-    const zip = join(dir, 'rename.zip');
+    const tmp = await mkdtempDisposable(join(tmpdir(), 'cloudcmd-rename-'));
+    const zip = join(tmp.path, 'rename.zip');
     
     await copyFile(fixture, zip);
     
-    return {
-        dir,
+    return assign(tmp, {
+        dir: tmp.path,
         zip,
-    };
+    });
 };
 
 test('cloudcmd: rest: rename-file: no from', async (t) => {
@@ -590,14 +590,14 @@ test('cloudcmd: rest: rename-file: remove error', async (t) => {
 });
 
 test('cloudcmd: rest: rename-file: integration: local', async (t) => {
-    const {dir} = await createTmp();
-    const from = join(dir, 'a.txt');
+    await using tmp = await createTmp();
+    const from = join(tmp.dir, 'a.txt');
     
     await writeFile(from, 'hello');
-    await renameFile(from, join(dir, 'b.txt'));
+    await renameFile(from, join(tmp.dir, 'b.txt'));
     
     const [error] = await tryToCatch(readStat, from);
-    const target = await readText(join(dir, 'b.txt'));
+    const target = await readText(join(tmp.dir, 'b.txt'));
     
     const result = {
         source: error.code,
@@ -614,25 +614,25 @@ test('cloudcmd: rest: rename-file: integration: local', async (t) => {
 });
 
 test('cloudcmd: rest: rename-file: integration: local: case-only', async (t) => {
-    const {dir} = await createTmp();
+    await using tmp = await createTmp();
     
-    await writeFile(join(dir, 'A.txt'), 'hello');
-    await renameFile(join(dir, 'A.txt'), join(dir, 'a.txt'));
+    await writeFile(join(tmp.dir, 'A.txt'), 'hello');
+    await renameFile(join(tmp.dir, 'A.txt'), join(tmp.dir, 'a.txt'));
     
-    const result = await readText(join(dir, 'a.txt'));
+    const result = await readText(join(tmp.dir, 'a.txt'));
     
     t.equal(result, 'hello');
     t.end();
 });
 
 test('cloudcmd: rest: rename-file: integration: zip', async (t) => {
-    const {zip} = await createTmp();
+    await using tmp = await createTmp();
     
-    await write(join(zip, 'a.txt'), Readable.from('hello'));
-    await renameFile(join(zip, 'a.txt'), join(zip, 'b.txt'));
+    await write(join(tmp.zip, 'a.txt'), Readable.from('hello'));
+    await renameFile(join(tmp.zip, 'a.txt'), join(tmp.zip, 'b.txt'));
     
-    const [error] = await tryToCatch(readStat, join(zip, 'a.txt'));
-    const target = await readText(join(zip, 'b.txt'));
+    const [error] = await tryToCatch(readStat, join(tmp.zip, 'a.txt'));
+    const target = await readText(join(tmp.zip, 'b.txt'));
     
     const result = {
         source: error.code,
@@ -649,14 +649,14 @@ test('cloudcmd: rest: rename-file: integration: zip', async (t) => {
 });
 
 test('cloudcmd: rest: rename-file: integration: local to zip', async (t) => {
-    const {dir, zip} = await createTmp();
-    const from = join(dir, 'local.txt');
+    await using tmp = await createTmp();
+    const from = join(tmp.dir, 'local.txt');
     
     await writeFile(from, 'hello');
-    await renameFile(from, join(zip, 'moved.txt'));
+    await renameFile(from, join(tmp.zip, 'moved.txt'));
     
     const [error] = await tryToCatch(readStat, from);
-    const target = await readText(join(zip, 'moved.txt'));
+    const target = await readText(join(tmp.zip, 'moved.txt'));
     
     const result = {
         source: error.code,
@@ -673,13 +673,13 @@ test('cloudcmd: rest: rename-file: integration: local to zip', async (t) => {
 });
 
 test('cloudcmd: rest: rename-file: integration: zip to local', async (t) => {
-    const {dir, zip} = await createTmp();
-    const to = join(dir, 'out.txt');
+    await using tmp = await createTmp();
+    const to = join(tmp.dir, 'out.txt');
     
-    await write(join(zip, 'a.txt'), Readable.from('hello'));
-    await renameFile(join(zip, 'a.txt'), to);
+    await write(join(tmp.zip, 'a.txt'), Readable.from('hello'));
+    await renameFile(join(tmp.zip, 'a.txt'), to);
     
-    const [error] = await tryToCatch(readStat, join(zip, 'a.txt'));
+    const [error] = await tryToCatch(readStat, join(tmp.zip, 'a.txt'));
     const target = await readText(to);
     
     const result = {
@@ -697,12 +697,12 @@ test('cloudcmd: rest: rename-file: integration: zip to local', async (t) => {
 });
 
 test('cloudcmd: rest: rename-file: integration: zip: case-only', async (t) => {
-    const {zip} = await createTmp();
+    await using tmp = await createTmp();
     
-    await write(join(zip, 'Readme.md'), Readable.from('hello'));
+    await write(join(tmp.zip, 'Readme.md'), Readable.from('hello'));
     
-    const [error] = await tryToCatch(renameFile, join(zip, 'Readme.md'), join(zip, 'readme.md'));
-    const source = await readText(join(zip, 'Readme.md'));
+    const [error] = await tryToCatch(renameFile, join(tmp.zip, 'Readme.md'), join(tmp.zip, 'readme.md'));
+    const source = await readText(join(tmp.zip, 'Readme.md'));
     
     const result = {
         code: error.code,
@@ -719,8 +719,8 @@ test('cloudcmd: rest: rename-file: integration: zip: case-only', async (t) => {
 });
 
 test('cloudcmd: rest: rename-file: integration: dropbox: case-only', async (t) => {
-    const {dir} = await createTmp();
-    const mount = join(dir, 'work.dropbox');
+    await using tmp = await createTmp();
+    const mount = join(tmp.dir, 'work.dropbox');
     
     await writeFile(mount, '{"token":"fake-token"}');
     
@@ -731,36 +731,36 @@ test('cloudcmd: rest: rename-file: integration: dropbox: case-only', async (t) =
 });
 
 test('cloudcmd: rest: rename-file: integration: zip: target exists', async (t) => {
-    const {zip} = await createTmp();
+    await using tmp = await createTmp();
     
-    await write(join(zip, 'a.txt'), Readable.from('a'));
-    await write(join(zip, 'b.txt'), Readable.from('b'));
+    await write(join(tmp.zip, 'a.txt'), Readable.from('a'));
+    await write(join(tmp.zip, 'b.txt'), Readable.from('b'));
     
-    const [error] = await tryToCatch(renameFile, join(zip, 'a.txt'), join(zip, 'b.txt'));
+    const [error] = await tryToCatch(renameFile, join(tmp.zip, 'a.txt'), join(tmp.zip, 'b.txt'));
     
     t.equal(error.code, 'EEXIST');
     t.end();
 });
 
 test('cloudcmd: rest: rename-file: integration: zip: overwrite', async (t) => {
-    const {zip} = await createTmp();
+    await using tmp = await createTmp();
     
-    await write(join(zip, 'a.txt'), Readable.from('a'));
-    await write(join(zip, 'b.txt'), Readable.from('b'));
-    await renameFile(join(zip, 'a.txt'), join(zip, 'b.txt'), {
+    await write(join(tmp.zip, 'a.txt'), Readable.from('a'));
+    await write(join(tmp.zip, 'b.txt'), Readable.from('b'));
+    await renameFile(join(tmp.zip, 'a.txt'), join(tmp.zip, 'b.txt'), {
         overwrite: true,
     });
     
-    const result = await readText(join(zip, 'b.txt'));
+    const result = await readText(join(tmp.zip, 'b.txt'));
     
     t.equal(result, 'a');
     t.end();
 });
 
 test('cloudcmd: rest: rename-file: integration: zip: no source', async (t) => {
-    const {zip} = await createTmp();
+    await using tmp = await createTmp();
     
-    const [error] = await tryToCatch(renameFile, join(zip, 'nope.txt'), join(zip, 'b.txt'));
+    const [error] = await tryToCatch(renameFile, join(tmp.zip, 'nope.txt'), join(tmp.zip, 'b.txt'));
     
     t.equal(error.code, 'ENOENT');
     t.end();

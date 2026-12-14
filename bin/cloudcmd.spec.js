@@ -1,5 +1,5 @@
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync} from 'node:fs';
+import {mkdtempDisposableSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import process from 'node:process';
@@ -30,7 +30,7 @@ test('cloudcmd: bin: cli: -v', (t) => {
 });
 
 const readConfig = (args, env = {}) => {
-    const home = mkdtempSync(join(tmpdir(), 'cloudcmd-'));
+    using home = mkdtempDisposableSync(join(tmpdir(), 'cloudcmd-'));
     
     const {stdout} = spawnSync(cliPath, [
         ...args,
@@ -41,7 +41,7 @@ const readConfig = (args, env = {}) => {
         env: {
             ...process.env,
             ...env,
-            HOME: home,
+            HOME: home.path,
         },
     });
     

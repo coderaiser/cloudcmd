@@ -3,9 +3,8 @@ import {createServer} from 'node:net';
 import {
     copyFile,
     mkdir,
-    mkdtemp,
+    mkdtempDisposable,
     readdir,
-    rm,
     writeFile,
 } from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -78,9 +77,9 @@ export const test = base.extend({
     }],
     
     server: async ({flags, extraFiles}, use, testInfo) => {
-        const dir = await mkdtemp(path.join(tmpdir(), 'cloudcmd-e2e-'));
-        const root = path.join(dir, 'root');
-        const home = path.join(dir, 'home');
+        await using tmp = await mkdtempDisposable(path.join(tmpdir(), 'cloudcmd-e2e-'));
+        const root = path.join(tmp.path, 'root');
+        const home = path.join(tmp.path, 'home');
         
         await mkdir(root);
         await mkdir(home);
@@ -133,11 +132,6 @@ export const test = base.extend({
                     body: log || 'no output',
                     contentType: 'text/plain',
                 });
-            
-            await rm(dir, {
-                recursive: true,
-                force: true,
-            });
         }
     },
     

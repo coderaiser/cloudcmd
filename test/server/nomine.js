@@ -62,28 +62,25 @@ test('cloudcmd: nomine: unauthenticated PUT /rename: 401', async (t) => {
 });
 
 test('cloudcmd: nomine: authenticated PUT /rename: 200', async (t) => {
-    const tmpDir = fs.mkdtempSync(path.join(fixtureDir, 'nomine-'));
-    fs.writeFileSync(path.join(tmpDir, 'src.txt'), 'hello');
+    using tmp = fs.mkdtempDisposableSync(path.join(fixtureDir, 'nomine-'));
+    fs.writeFileSync(path.join(tmp.path, 'src.txt'), 'hello');
     
     const {port, done} = await connect({
         config: {
             auth: true,
             username: USERNAME,
             password: criton(PASSWORD, algo),
-            root: tmpDir,
+            root: tmp.path,
         },
     });
     
     const {status} = await putAuth(port, {
-        dir: tmpDir,
+        dir: tmp.path,
         from: ['src.txt'],
         to: ['dst.txt'],
     });
     
     await done();
-    fs.rmSync(tmpDir, {
-        recursive: true,
-    });
     
     t.equal(status, 200);
     t.end();
