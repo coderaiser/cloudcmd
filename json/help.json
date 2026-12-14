@@ -43,8 +43,6 @@
     "--import-url               ": "url of an export server",
     "--import-token             ": "authorization token used to connect to export server",
     "--import-listen            ": "enable listen on config updates from import server",
-    "--dropbox                  ": "enable dropbox integration",
-    "--dropbox-token            ": "set dropbox token",
     "--log                      ": "enable logging",
     "--no-show-config           ": "do not show config values",
     "--no-server                ": "do not start server",
@@ -72,7 +70,5 @@
     "--no-import-listen         ": "disable listen on config updates from import server",
     "--no-show-dot-files        ": "do not show dot files",
     "--no-show-file-name        ": "do not show file name in view and edit",
-    "--no-dropbox               ": "disable dropbox integration",
-    "--no-dropbox-token         ": "unset dropbox token",
     "--no-log                   ": "disable logging"
 }

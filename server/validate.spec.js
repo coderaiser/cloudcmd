@@ -16,30 +16,20 @@ test('validate: root: bad', (t) => {
     t.end();
 });
 
-test('validate: root: config', (t) => {
-    const config = stub().returns(true);
-    
-    validate.root('/hello', config);
-    
-    t.calledWith(config, ['dropbox'], 'should call config');
-    t.end();
-});
-
 test('validate: root: /', (t) => {
-    const fn = stub();
-    validate.root('/', fn);
+    const exit = stub();
+    validate.root('/', {exit});
     
-    t.notCalled(fn, 'should not call fn');
+    t.notCalled(exit, 'should not call fn');
     t.end();
 });
 
 test('validate: root: stat', (t) => {
-    const config = stub();
     const error = 'ENOENT';
     const statSync = stub().throws(Error(error));
     const exit = stub();
     
-    validate.root('hello', config, {
+    validate.root('hello', {
         statSync,
         exit,
     });

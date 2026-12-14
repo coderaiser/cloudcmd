@@ -3,11 +3,9 @@ import {fileURLToPath} from 'node:url';
 import {Readable} from 'node:stream';
 import fs from 'node:fs';
 import * as realWin32 from 'win32';
-import {tryToCatch} from 'try-to-catch';
 import {test, stub} from 'supertape';
 import {serveOnce} from 'serve-once';
 import {cloudcmd} from '#server/cloudcmd';
-import {_getReadDir} from './route.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -16,7 +14,6 @@ const {createConfigManager} = cloudcmd;
 
 const defaultConfig = {
     auth: false,
-    dropbox: false,
 };
 
 const {request} = serveOnce(cloudcmd, {
@@ -421,18 +418,6 @@ test('cloudcmd: route: buttons: contact', async (t) => {
     });
     
     t.notOk(/icon-contact none/.test(body), 'should enable terminal');
-    t.end();
-});
-
-test('cloudcmd: route: dropbox', async (t) => {
-    const config = createConfigManager();
-    config('dropbox', true);
-    config('dropboxToken', '');
-    
-    const readdir = _getReadDir(config);
-    const [e] = await tryToCatch(readdir, '/root');
-    
-    t.match(e.message, 'API', 'should contain word token in message');
     t.end();
 });
 

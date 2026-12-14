@@ -16,7 +16,6 @@ const localModules = require(modulesPath);
 const {request} = serveOnce(cloudcmd, {
     config: {
         auth: false,
-        dropbox: false,
     },
 });
 

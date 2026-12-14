@@ -51,9 +51,6 @@ export const init = promisify((callback) => {
     exec.series([
         DOM.loadSocket,
         async (callback) => {
-            if (config('dropbox'))
-                return callback();
-            
             const {prefix, prefixSocket} = CloudCmd;
             
             await loadAll();

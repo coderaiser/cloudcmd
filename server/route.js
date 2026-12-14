@@ -1,14 +1,11 @@
-import {createRequire} from 'node:module';
 import {extname} from 'node:path';
 import * as _win32 from 'win32';
 import * as ponse from 'ponse';
 import {rendy} from 'rendy';
 import format from 'format-io';
 import currify from 'currify';
-import wraptile from 'wraptile';
 import {tryToCatch} from 'try-to-catch';
 import {tryCatch} from 'try-catch';
-import once from 'once';
 import {pipe} from 'pipe-io';
 import {contentType} from 'mime-types';
 import * as CloudFunc from '#common/cloudfunc';
@@ -19,7 +16,6 @@ import {getColumns} from './columns.js';
 import {getThemes} from './theme.js';
 import {render} from './markup/render.js';
 
-const require = createRequire(import.meta.url);
 const {stringify} = JSON;
 const {FS} = CloudFunc;
 
@@ -47,17 +43,7 @@ const sendIndex = (params, data) => {
     ponse.send(data, ponseParams);
 };
 
-const onceRequire = once(require);
 const getPrefix = (config) => prefixer(config('prefix'));
-
-const getReadDir = (config, {win32 = _win32} = {}) => {
-    if (!config('dropbox'))
-        return win32.read;
-    
-    const {readDir} = onceRequire('@cloudcmd/dropbox');
-    
-    return wraptile(readDir, config('dropboxToken'));
-};
 
 /**
  * routing of server queries
@@ -76,8 +62,6 @@ export default currify((config, options, request, response, next) => {
         response,
     }).catch(next);
 });
-
-export const _getReadDir = getReadDir;
 
 async function route({config, options, request, response}) {
     const name = ponse.getPathName(request);
@@ -98,13 +82,9 @@ async function route({config, options, request, response}) {
     if (resolveError)
         return ponse.sendError(resolveError, p);
     
-    const {html, win32} = options;
+    const {html, win32 = _win32} = options;
     
-    const read = getReadDir(config, {
-        win32,
-    });
-    
-    const [error, stream] = await tryToCatch(read, fullPath, {
+    const [error, stream] = await tryToCatch(win32.read, fullPath, {
         root: config('root'),
     });
     

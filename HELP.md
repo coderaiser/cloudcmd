@@ -37,6 +37,7 @@
 - Built-in archives pack: **zip** and **tar.gz**.
 - Built-in archives extract: **zip**, **tar**, **gz**, **bz2**, **.tar.gz** and **.tar.bz2** (with help of [inly][INLY]).
 - Browse **zip**, **fat**, **tar**, **tar.gz**, **tar.bz2** and **rar** archives like regular directories, no extracting required (with help of [redzip][REDZIP]).
+- Browse and edit a **Dropbox** account like a regular directory (with help of [redzip][REDZIP], see [Dropbox](#dropbox)).
 
 ## Installation
 
@@ -111,8 +112,6 @@ Cloud Commander supports the following command-line parameters:
 | `--import-token`             | authorization  token used to connect to export server
 | `--import-url`               | url of an import server
 | `--import-listen`            | enable listen on config updates from import server
-| `--dropbox`                  | enable dropbox integration
-| `--dropbox-token`            | set dropbox token
 | `--log`                      | enable logging
 | `--no-show-config`           | do not show config values
 | `--no-server`                | do not start server
@@ -139,8 +138,6 @@ Cloud Commander supports the following command-line parameters:
 | `--no-import`                | disable import of config
 | `--no-import-listen`         | disable listen on config updates from import server
 | `--no-show-file-name`        | do not show file name in view and edit
-| `--no-dropbox`               | disable dropbox integration
-| `--no-dropbox-token`         | unset dropbox token
 | `--no-log`                   | disable logging
 
 For options not specified by command-line parameters, Cloud Commander then reads configuration data from `~/.cloudcmd.json`. It uses port `8000` by default.
@@ -434,8 +431,6 @@ Here's a description of all options:
     "import-url": "http://localhost:8000", // url of an export server
     "importToken": "root", // token used to connect to export server
     "importListen": false, // listen on config updates
-    "dropbox": false, // disable dropbox integration
-    "dropboxToken": "", // unset dropbox token
     "log": true // logging
 }
 ```
@@ -973,22 +968,51 @@ docker-compose up
 
 # Dropbox
 
-Dropbox support is integrated into Cloud Commander, and you can switch from your local file system to a Dropbox account.
-All you need to do is set `--dropbox` option and [generate a dropbox token](https://blogs.dropbox.com/developers/2014/05/generate-an-access-token-for-your-own-account/) for your account.
+Dropbox works through [redzip][REDZIP]: a file with the `.dropbox` extension behaves like a `.zip` archive. Open it in the panel and you see the content of your Dropbox account, next to your local files. There is no separate mode and no option to enable.
 
-This could look like this:
+Create an app in the [Dropbox App Console](https://www.dropbox.com/developers/apps):
+
+- choose "Scoped access";
+- enable the `files.metadata.read`, `files.content.read` and `files.content.write` permissions;
+- add `http://localhost:1337/` to the redirect URIs.
+
+Then create a `.dropbox` file inside the directory you serve (`--root`) and authorize it:
 
 ```sh
-cloudcmd --dropbox --dropbox-token your-dropbox-token
+echo '{"client_id": "your-dropbox-app-key"}' > work.dropbox
+chmod 600 work.dropbox
+npx redzip connect work.dropbox
 ```
 
-While using Dropbox remember that there is no remote support for the console/terminal. Seeing the progress of file operations is also not supported. There's only basic support, but you can do the following things with files and directories:
+`redzip connect` opens the Dropbox consent screen in your browser, catches the redirect on `http://localhost:1337` (change the port with the `REDZIP_PORT` environment variable) and writes a `refresh_token` into `work.dropbox`. Your `client_id` stays in the file. On a server without a browser, `connect` prints the authorization URL: open it on your own machine and forward the callback port first:
 
-- create
-- remove
-- rename/move
-- view
-- edit
+```sh
+ssh -L 1337:localhost:1337 user@your-server
+```
+
+Now start Cloud Commander and open `work.dropbox` like a directory:
+
+```sh
+cloudcmd --root ~/files
+```
+
+Instead of the OAuth flow, `work.dropbox` can hold a ready access token. It stops working after a few hours, unless your Dropbox app type gives you a no-expiration option:
+
+```json
+{
+    "token": "sl.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+```
+
+Inside `.dropbox` you can browse, view, edit, create, copy, move, rename and remove files and directories. Keep in mind:
+
+- `work.dropbox` holds a secret in plain text, and everyone who can open it in Cloud Commander gets access to the account. Keep permissions at `600` and enable [authorization](#authorization) when Cloud Commander is reachable from outside.
+- Names are case-sensitive in redzip, unlike in Dropbox itself.
+- An archive inside a Dropbox path (`work.dropbox/a.zip/b.txt`) can not be opened.
+
+## Migrating from `--dropbox`
+
+The `--dropbox` and `--dropbox-token` options and the `dropbox` and `dropboxToken` config values were removed together with the mode that replaced the whole file system with a Dropbox account. They are ignored now. To keep using the same account, put the token you passed to `--dropbox-token` into a `.dropbox` file as shown above, or authorize it with `redzip connect`.
 
 ## Automatically start cloudcmd on boot for `systemd`
 

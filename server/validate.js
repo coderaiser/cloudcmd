@@ -6,7 +6,7 @@ import {getThemes as _getThemes} from './theme.js';
 
 const isString = (a) => typeof a === 'string';
 
-export const root = (dir, config, overrides = {}) => {
+export const root = (dir, overrides = {}) => {
     const {
         exit = _exit,
         statSync = _statSync,
@@ -16,9 +16,6 @@ export const root = (dir, config, overrides = {}) => {
         throw Error('dir should be a string');
     
     if (dir === '/')
-        return;
-    
-    if (config('dropbox'))
         return;
     
     const [error] = tryCatch(statSync, dir);

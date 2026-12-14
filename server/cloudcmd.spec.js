@@ -21,7 +21,6 @@ const __dirname = dirname(__filename);
 const {request} = serveOnce(cloudcmd, {
     config: {
         auth: false,
-        dropbox: false,
     },
 });
 
@@ -195,22 +194,6 @@ test('cloudcmd: listen: terminal', async (t) => {
     t.end();
 });
 
-test('cloudcmd: middle: dropbox', async (t) => {
-    const {port, done} = await connect({
-        config: {
-            dropbox: true,
-            dropboxToken: 'hello',
-        },
-    });
-    
-    const response = await fetch(`http://localhost:${port}/api/v1/dropbox/nonexistent`);
-    
-    await done();
-    
-    t.ok(response.status, 'should mount dropbox route');
-    t.end();
-});
-
 test('cloudcmd: logout', async (t) => {
     const {status} = await request.get('/logout');
     
@@ -270,7 +253,6 @@ const {request: requestAuth} = serveOnce(cloudcmd, {
         auth: true,
         username: 'root',
         password: 'secret',
-        dropbox: false,
         console: true,
         terminal: false,
     },
@@ -379,7 +361,6 @@ test('cloudcmd: auth: public bypass: should not leak config.json via traversal',
             auth: true,
             username: 'root',
             password: 'secret',
-            dropbox: false,
         },
     });
     
@@ -397,7 +378,6 @@ test('cloudcmd: auth: public bypass: should not leak config.json via encoded tra
             auth: true,
             username: 'root',
             password: 'secret',
-            dropbox: false,
         },
     });
     

@@ -7,7 +7,6 @@ import currify from 'currify';
 import apart from 'apart';
 import * as ponse from 'ponse';
 import {restafary} from 'restafary';
-import {restbox} from 'restbox';
 import {konsole} from 'console-io';
 import {edward} from 'edward';
 import {dword} from 'dword';
@@ -63,7 +62,7 @@ export function cloudcmd(params) {
         let value = options[name];
         
         if (/root/.test(name))
-            validate.root(value, config);
+            validate.root(value);
         
         if (/editor|packer|themes|menu|engine/.test(name))
             validate[name](value);
@@ -204,8 +203,6 @@ function cloudcmdMiddle({modules, config}) {
         root: DIR_ROOT,
     });
     
-    const dropbox = config('dropbox');
-    const dropboxToken = config('dropboxToken');
     const prefix = prefixer(config('prefix'));
     
     const funcs = clean([
@@ -225,32 +222,24 @@ function cloudcmdMiddle({modules, config}) {
             online,
             diff,
             zip,
-            dropbox,
-            dropboxToken,
         }),
         dword({
             root,
             online,
             diff,
             zip,
-            dropbox,
-            dropboxToken,
         }),
         qword({
             root,
             online,
             diff,
             zip,
-            dropbox,
-            dropboxToken,
         }),
         deepword({
             root,
             online,
             diff,
             zip,
-            dropbox,
-            dropboxToken,
         }),
         fileop(),
         setUrl,
@@ -261,11 +250,6 @@ function cloudcmdMiddle({modules, config}) {
         }),
         config.middle,
         modules && modulas(modules),
-        config('dropbox') && restbox({
-            prefix: cloudfunc.apiURL,
-            root,
-            token: dropboxToken,
-        }),
         restafary({
             prefix: cloudfunc.apiURL + '/fs',
             root,

@@ -23,7 +23,6 @@ async function start({auth}) {
     config('username', 'root');
     config('password', criton('secret', config('algo')));
     config('configDialog', false);
-    config('dropbox', false);
     config('terminal', false);
     
     const server = http.createServer();

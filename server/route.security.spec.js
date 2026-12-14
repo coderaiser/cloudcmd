@@ -10,7 +10,6 @@ const fixtureDir = path.join(__dirname, '..', 'test', 'fixture');
 
 const defaultConfig = {
     auth: false,
-    dropbox: false,
 };
 
 const {request} = serveOnce(cloudcmd, {

@@ -63,7 +63,6 @@ const yargsOptions = {
         'import-url',
         'import-token',
         'export-token',
-        'dropbox-token',
     ],
     boolean: [
         'auth',
@@ -94,7 +93,6 @@ const yargsOptions = {
         'import-listen',
         'log',
         'zip',
-        'dropbox',
     ],
     default: {
         'server': true,
@@ -140,9 +138,6 @@ const yargsOptions = {
         'keys-panel': choose(env.bool('keys_panel'), config('keysPanel')),
         'import-token': env.parse('import_token') || config('importToken'),
         'export-token': env.parse('export_token') || config('exportToken'),
-        
-        'dropbox': config('dropbox'),
-        'dropbox-token': config('dropboxToken') || '',
     },
     alias: {
         version: 'v',
@@ -224,9 +219,6 @@ async function main() {
     config('importToken', args.importToken);
     config('importListen', args.importListen);
     config('importUrl', args.importUrl);
-    
-    config('dropbox', args.dropbox);
-    config('dropboxToken', args.dropboxToken);
     
     await readConfig(args.config);
     
