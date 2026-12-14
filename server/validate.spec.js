@@ -18,7 +18,10 @@ test('validate: root: bad', (t) => {
 
 test('validate: root: /', (t) => {
     const exit = stub();
-    validate.root('/', {exit});
+    
+    validate.root('/', {
+        exit,
+    });
     
     t.notCalled(exit, 'should not call fn');
     t.end();
