@@ -1,3 +1,11 @@
+2026.12.14, v20.0.0
+
+feature:
+- 4055e7fd cloudcmd: drop support of node < 24
+- 50dfbddf dropbox: config -> redzip
+- 8a5233ea server: rename: redzip: add support
+- 4ff9d387 server: distribute: increase limits
+
 2026.12.12, v19.25.4
 
 feature:
