@@ -1,3 +1,14 @@
+2026.12.15, v20.0.2
+
+fix:
+- 6982a762 docker: alpine: terminal
+
+feature:
+- e087ead8 cloudcmd: edward v17.0.0
+- bf5fb2f6 cloudcmd: deepword v12.0.0
+- 1ee55d52 cloudcmd: qword v2.0.0
+- b2e0a341 cloudcmd: dword v17.0.0
+
 2026.12.14, v20.0.1
 
 fix:
