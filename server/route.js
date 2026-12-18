@@ -10,6 +10,7 @@ import {pipe} from 'pipe-io';
 import {contentType} from 'mime-types';
 import * as CloudFunc from '#common/cloudfunc';
 import root from './root.js';
+import {getPublicConfig} from './config.js';
 import prefixer from './prefixer.js';
 import Template from './template.js';
 import {getColumns} from './columns.js';
@@ -135,10 +136,12 @@ function indexProcessing(config, options) {
             className: '',
         });
     
-    return render(config('*'), options.data, {
+    const publicConfig = getPublicConfig(config);
+    
+    return render(publicConfig, options.data, {
         fm: left + right,
         prefix: getPrefix(config),
-        config: stringify(config('*')),
+        config: stringify(publicConfig),
         columns: getColumns()[config('columns')],
         themes: getThemes()[config('theme')],
     });

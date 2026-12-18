@@ -79,6 +79,9 @@ async function listener(event, overrides = {}) {
     if (!binder.isBind())
         return;
     
+    if (CloudCmd.Trash?.handleKey(event))
+        return;
+    
     toggleVim(keyCode, {
         config,
         _config,

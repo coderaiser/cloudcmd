@@ -13,6 +13,7 @@ import writejson from 'writejson';
 import {tryCatch} from 'try-catch';
 import criton from 'criton';
 import * as CloudFunc from '#common/cloudfunc';
+import {omit} from '#common/omit';
 import exit from './exit.js';
 import {MAX_BODY_SIZE} from './limits.js';
 import rootConfig from '../json/config.json' with {
@@ -36,6 +37,15 @@ const resolve = Promise.resolve.bind(Promise);
 const formatMsg = currify((a, b) => CloudFunc.formatMsg(a, b));
 
 const {apiURL} = CloudFunc;
+
+export function isServerSetting(config, name) {
+    return name === 'trash'
+        || name === 'trashPath'
+        || name === 'trashPerFilesystem'
+        || name === 'root' && config('trash');
+}
+
+export const getPublicConfig = (config) => omit(config('*'), ['trashPath']);
 
 const key = (a) => Object
     .keys(a)
@@ -128,7 +138,7 @@ const write = (filename, config) => {
 export const _connectionHandler = _connection;
 
 function _connection(manage, socket) {
-    socket.emit('config', manage('*'));
+    socket.emit('config', getPublicConfig(manage));
     
     const emit = currify((socket, name, e) => {
         return socket.emit(name, e.message);
@@ -196,7 +206,7 @@ async function _middle(manage, req, res, next) {
 }
 
 function get(manage, request, response) {
-    const data = jonny.stringify(manage('*'));
+    const data = jonny.stringify(getPublicConfig(manage));
     
     ponse.send(data, {
         name: 'config.json',
@@ -243,7 +253,14 @@ async function patchConfig(manage, {name, request, response, cache}) {
 }
 
 function traverse([manage, json]) {
-    for (const name of Object.keys(json)) {
+    const names = Object.keys(json);
+    
+    for (const name of names) {
+        if (isServerSetting(manage, name))
+            throw Error(`${name} must be configured on the server`);
+    }
+    
+    for (const name of names) {
         manage(name, json[name]);
     }
 }
