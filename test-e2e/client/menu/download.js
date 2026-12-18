@@ -59,7 +59,9 @@ test('menu: download: файл.ini: content-disposition has utf-8 filename', asy
     await open(page);
     
     const responsePromise = page.waitForResponse((response) => {
-        return response.url().includes('.ini?download');
+        return response
+            .url()
+            .includes('.ini?download');
     });
     
     await download(page, 'файл.ini');
