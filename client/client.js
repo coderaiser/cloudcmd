@@ -17,6 +17,7 @@ import {unregisterSW} from './sw/register.js';
 import {getJsonFromFileTable} from './get-json-from-file-table.js';
 import {Key} from './key/index.js';
 import {loadModule} from './load-module.js';
+import {createTrashPanel} from './trash.js';
 
 const noJS = (a) => a.replace(/.js$/, '');
 
@@ -63,6 +64,7 @@ function CloudCmdProto({DOM, Listeners}) {
         left: 'asc',
         right: 'asc',
     };
+    this.Trash = createTrashPanel({CloudCmd, DOM});
     
     this.changeDir = async (path, overrides = {}) => {
         const {
@@ -72,6 +74,8 @@ function CloudCmdProto({DOM, Listeners}) {
             noCurrent,
             currentName,
         } = overrides;
+        
+        CloudCmd.Trash.leave(panel || DOM.getPanel());
         
         const refresh = isRefresh;
         let panelChanged;
@@ -217,7 +221,8 @@ function CloudCmdProto({DOM, Listeners}) {
     };
     
     async function saveCurrentName(currentName) {
-        await Storage.set('current-name', currentName);
+        if (!Info.trash)
+            await Storage.set('current-name', currentName);
     }
     
     async function baseInit() {
@@ -277,6 +282,9 @@ function CloudCmdProto({DOM, Listeners}) {
     
     this.refresh = async (options = {}) => {
         const {panel = Info.panel, currentName} = options;
+        
+        if (CloudCmd.Trash.isOpen(panel))
+            return await CloudCmd.Trash.refresh(panel);
         
         const path = DOM.getCurrentDirPath(panel);
         
@@ -376,6 +384,10 @@ function CloudCmdProto({DOM, Listeners}) {
             return DOM.Dialog.alert(error.responseText);
         
         const panel = panelParam || DOM.getPanel();
+        
+        if (CloudCmd.Trash.isOpen(panel))
+            return;
+        
         const {prefix} = CloudCmd;
         
         const {dir, name} = Info;

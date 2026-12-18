@@ -6,6 +6,7 @@ import io from 'socket.io-client';
 import _forEachKey from 'for-each-key';
 import log from './log.js';
 import * as env from '../env.js';
+import {isServerSetting} from '../config.js';
 
 const isUndefined = (a) => typeof a === 'undefined';
 
@@ -72,7 +73,7 @@ const emitAuth = wraptile((importUrl, config, socket) => {
 
 const updateConfig = currify((config, data) => {
     for (const [key, value] of entries(data)) {
-        if (!isUndefined(env.parse(key)))
+        if (isServerSetting(config, key) || !isUndefined(env.parse(key)))
             continue;
         
         config(key, value);
@@ -121,7 +122,10 @@ export const distributeImport = (config, options, fn) => {
     
     const onConnect = emitAuth(importUrl, config, socket);
     const onAccept = logWrapped(isLog, importStr, `${connectedStr} to ${colorUrl}`);
-    const onChange = squad(logWrapped(isLog, importStr), config);
+    const onChange = squad(logWrapped(isLog, importStr), (key, value) => {
+        if (!isServerSetting(config, key))
+            config(key, value);
+    });
     
     const onReject = squad(superFn('reject'), logWrapped(
         isLog,

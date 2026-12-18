@@ -24,6 +24,8 @@ const uploadTo = wrap(_uploadTo);
 let MenuShowedName;
 let MenuContext;
 let MenuContextFile;
+let MenuContextTrash;
+let MenuPanel;
 
 export const ENABLED = false;
 
@@ -55,12 +57,23 @@ export async function init() {
     MenuContext.addContextMenuListener();
     MenuContextFile.addContextMenuListener();
     
+    if (config('trash')) {
+        MenuContextTrash = await createCloudMenu(name, getOptions({
+            type: 'trash',
+        }), {
+            'Restore': () => CloudCmd.Trash.restore(),
+            'Close Trash': () => CloudCmd.Trash.close(MenuPanel),
+        });
+        MenuContextTrash.addContextMenuListener();
+    }
+    
     Events.addKey(listener);
 }
 
 export function hide() {
     MenuContext.hide();
     MenuContextFile.hide();
+    MenuContextTrash?.hide();
 }
 
 export function show(position) {
@@ -68,6 +81,7 @@ export function show(position) {
     
     MenuContext.show(x, y);
     MenuContextFile.show(x, y);
+    MenuContextTrash?.show(x, y);
     
     Images.hide();
 }
@@ -103,6 +117,8 @@ function getOptions({type}) {
         func = Key.unsetBind;
     } else if (type === 'file') {
         name = 'contextFile';
+    } else {
+        name = 'trash';
     }
     
     const options = {
@@ -135,6 +151,9 @@ function getMenuData(isAuth) {
     
     if (isAuth)
         menu['Log Out'] = CloudCmd.logOut;
+    
+    if (config('trash'))
+        menu['Open Trash'] = () => CloudCmd.Trash.open(MenuPanel);
     
     return menu;
 }
@@ -205,8 +224,6 @@ function isPath(x, y) {
 }
 
 function beforeShow(callback, params) {
-    Key.unsetBind();
-    
     const {
         name,
         position = {
@@ -216,6 +233,29 @@ function beforeShow(callback, params) {
     } = params;
     
     const {x, y} = position;
+    const target = document.elementFromPoint(x, y);
+    const panel = target?.closest('.panel');
+    
+    if (panel && CloudCmd.Trash?.isOpen(panel)) {
+        const row = target.closest('[data-trash-id]');
+        
+        if (name !== 'trash' || !row?.dataset.trashId)
+            return false;
+        
+        DOM.setCurrentFile(row, {
+            history: false,
+        });
+        MenuShowedName = name;
+        MenuPanel = panel;
+        Key.unsetBind();
+        
+        return true;
+    }
+    
+    if (name === 'trash')
+        return false;
+    
+    Key.unsetBind();
     
     const el = DOM.getCurrentByPosition({
         x,
@@ -229,8 +269,10 @@ function beforeShow(callback, params) {
     if (params.name === 'contextFile')
         isShow = !isShow;
     
-    if (isShow)
+    if (isShow) {
         MenuShowedName = name;
+        MenuPanel = panel || DOM.getPanel();
+    }
     
     exec(callback);
     
@@ -329,7 +371,7 @@ function getCurrentPosition() {
     
     const position = {
         x: Math.round(rect.left + rect.width / 3),
-        y: Math.round(rect.top),
+        y: Math.round(rect.top + (Info.trash ? rect.height / 2 : 0)),
     };
     
     return position;
