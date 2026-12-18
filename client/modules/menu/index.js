@@ -5,6 +5,7 @@ import {getIdBySrc} from '#dom/load';
 import * as RESTful from '#dom/rest';
 import {FS} from '#common/cloudfunc';
 import {createCloudMenu} from './cloudmenu.js';
+import {encodePath} from './encode-path.js';
 
 const {CloudCmd, DOM} = globalThis;
 const {config, Key} = CloudCmd;
@@ -295,7 +296,7 @@ function download(type) {
          * no need in hash so we escape #
          * and all other characters, like "%"
          */
-        const encodedPath = encodeURI(path).replace(/#/g, '#');
+        const encodedPath = encodePath(path);
         const id = getIdBySrc(path);
         
         let src;
