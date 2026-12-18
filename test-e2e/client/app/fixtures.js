@@ -2,9 +2,9 @@ import {spawn} from 'node:child_process';
 import {createServer} from 'node:net';
 import {
     copyFile,
+    cp,
     mkdir,
     mkdtempDisposable,
-    readdir,
     writeFile,
 } from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -51,8 +51,9 @@ const waitForServer = async (url, child) => {
 };
 
 const seed = async (root) => {
-    for (const name of await readdir(FIXTURE))
-        await copyFile(path.join(FIXTURE, name), path.join(root, name));
+    await cp(FIXTURE, root, {
+        recursive: true,
+    });
     
     await mkdir(path.join(root, 'dir1'));
     await mkdir(path.join(root, 'dir2'));
