@@ -114,6 +114,7 @@ export const getCurrentDirPath = (panel = DOM.getPanel()) => {
         return panel.dataset.trashDirectory;
     
     const path = DOM.getByDataName('js-path', panel);
+    
     return path.textContent;
 };
 

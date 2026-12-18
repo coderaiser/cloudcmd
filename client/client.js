@@ -64,7 +64,10 @@ function CloudCmdProto({DOM, Listeners}) {
         left: 'asc',
         right: 'asc',
     };
-    this.Trash = createTrashPanel({CloudCmd, DOM});
+    this.Trash = createTrashPanel({
+        CloudCmd,
+        DOM,
+    });
     
     this.changeDir = async (path, overrides = {}) => {
         const {

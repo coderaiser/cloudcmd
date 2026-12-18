@@ -122,6 +122,7 @@ export const distributeImport = (config, options, fn) => {
     
     const onConnect = emitAuth(importUrl, config, socket);
     const onAccept = logWrapped(isLog, importStr, `${connectedStr} to ${colorUrl}`);
+    
     const onChange = squad(logWrapped(isLog, importStr), (key, value) => {
         if (!isServerSetting(config, key))
             config(key, value);
