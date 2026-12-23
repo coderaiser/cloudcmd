@@ -1,5 +1,4 @@
-import path, {dirname, join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import path, {join} from 'node:path';
 import process from 'node:process';
 import fs from 'node:fs';
 import {fullstore} from 'fullstore';
@@ -27,8 +26,7 @@ import terminal from './terminal.js';
 import {distributeExport} from './distribute/export.js';
 import {createDepStore} from './depstore.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 const {assign} = Object;
 const DIR = `${__dirname}/`;
 const DIR_ROOT = join(DIR, '..');

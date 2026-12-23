@@ -2,16 +2,13 @@ import process from 'node:process';
 import http from 'node:http';
 import os from 'node:os';
 import {promisify} from 'node:util';
-import {fileURLToPath} from 'node:url';
-import {dirname} from 'node:path';
 import express from 'express';
 import {Server} from 'socket.io';
 import writejson from 'writejson';
 import readjson from 'readjson';
 import {cloudcmd} from '#server/cloudcmd';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 
 process.env.NODE_ENV = 'development';
 const {assign} = Object;

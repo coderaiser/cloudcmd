@@ -1,15 +1,11 @@
 import fs from 'node:fs';
-import {fileURLToPath} from 'node:url';
-import {dirname} from 'node:path';
 import {tryCatch} from 'try-catch';
 import {test} from 'supertape';
 import readFilesSync from '@cloudcmd/read-files-sync';
 import * as CloudFunc from '#common/cloudfunc';
 import {time, timeEnd} from '#common/util';
 
-const __filename = fileURLToPath(import.meta.url);
-
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 const DIR = `${__dirname}/../../`;
 
 const TMPLDIR = `${DIR}tmpl/`;

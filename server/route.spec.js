@@ -1,5 +1,4 @@
-import path, {dirname} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import path from 'node:path';
 import {Readable} from 'node:stream';
 import {tmpdir} from 'node:os';
 import fs from 'node:fs';
@@ -8,8 +7,7 @@ import {test, stub} from 'supertape';
 import {serveOnce} from 'serve-once';
 import {cloudcmd} from '#server/cloudcmd';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 const fixtureDir = path.join(__dirname, '..', 'test', 'fixture');
 const {createConfigManager} = cloudcmd;
 

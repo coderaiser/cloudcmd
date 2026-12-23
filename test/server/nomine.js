@@ -1,14 +1,12 @@
 import fs from 'node:fs';
-import path, {dirname} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import path from 'node:path';
 import {Buffer} from 'node:buffer';
 import test from 'supertape';
 import criton from 'criton';
 import {connect} from '../before.js';
 import {createConfig} from '../../server/config.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 
 const configFn = createConfig();
 const algo = configFn('algo');

@@ -1,6 +1,4 @@
 import {callbackify} from 'node:util';
-import {fileURLToPath} from 'node:url';
-import {dirname} from 'node:path';
 import {pullout} from 'pullout';
 import {getQuery} from 'ponse';
 import {read} from 'redzip';
@@ -8,8 +6,7 @@ import {MAX_BODY_SIZE} from '../limits.js';
 import root from '../root.js';
 import parse from './worker.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 const isString = (a) => typeof a === 'string';
 
 // warm up

@@ -1,13 +1,11 @@
-import {dirname, join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
 import {mkdirSync} from 'node:fs';
 import {serveOnce} from 'serve-once';
 import test from 'supertape';
 import {rimraf} from 'rimraf';
 import {cloudcmd} from '#server/cloudcmd';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 
 const config = {
     root: new URL('..', import.meta.url).pathname,

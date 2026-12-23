@@ -1,5 +1,4 @@
-import path, {dirname} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import path from 'node:path';
 import net from 'node:net';
 import {serveOnce} from 'serve-once';
 import {test, stub} from 'supertape';
@@ -15,8 +14,7 @@ import {connect} from '../test/before.js';
 
 const noop = () => {};
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 
 const {request} = serveOnce(cloudcmd, {
     config: {

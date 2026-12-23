@@ -178,6 +178,7 @@ const runKey = async (event, overrides = {}) => {
         info = {},
         cloudcmd = {},
     } = overrides;
+    
     const {DOM, CloudCmd} = globalThis;
     
     globalThis.DOM = {

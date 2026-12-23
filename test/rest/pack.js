@@ -1,7 +1,6 @@
 import fs from 'node:fs';
-import {join, dirname} from 'node:path';
+import {join} from 'node:path';
 import {promisify} from 'node:util';
-import {fileURLToPath} from 'node:url';
 import test from 'supertape';
 import tar from 'tar-stream';
 import gunzip from 'gunzip-maybe';
@@ -9,8 +8,7 @@ import {pullout} from 'pullout';
 import {serveOnce} from 'serve-once';
 import {cloudcmd} from '#server/cloudcmd';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 const pathZipFixture = join(__dirname, '..', 'fixture/pack.zip');
 
 const pathTarFixture = join(__dirname, '..', 'fixture/pack.tar.gz');

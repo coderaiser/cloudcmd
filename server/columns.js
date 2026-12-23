@@ -1,5 +1,4 @@
-import path, {dirname} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import path from 'node:path';
 import process from 'node:process';
 import fs from 'node:fs';
 import {fullstore} from 'fullstore';
@@ -8,8 +7,7 @@ import readFilesSync from '@cloudcmd/read-files-sync';
 
 const nanomemoize = nanomemoizeDefault.default.nanomemoize || nanomemoizeDefault.default;
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 const isMap = (a) => /\.(map|js)$/.test(a);
 const not = (fn) => (a) => !fn(a);
 

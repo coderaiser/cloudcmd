@@ -1,13 +1,11 @@
 import {createRequire} from 'node:module';
-import {dirname, join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
 import {serveOnce} from 'serve-once';
 import {test, stub} from 'supertape';
 import {cloudcmd} from '#server/cloudcmd';
 import modulas from '../../server/modulas.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 const require = createRequire(import.meta.url);
 const cloudcmdPath = join(__dirname, '..', '..');
 const modulesPath = join(cloudcmdPath, 'json', 'modules.json');

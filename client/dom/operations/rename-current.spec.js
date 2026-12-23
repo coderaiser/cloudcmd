@@ -91,6 +91,7 @@ const rename = async (overrides = {}) => {
         confirm = stub().returns([]),
         error,
     } = overrides;
+    
     const {CloudCmd} = globalThis;
     
     globalThis.CloudCmd = {
