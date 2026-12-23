@@ -20,9 +20,6 @@ import {selectByPattern} from './select-by-pattern.js';
 const {assign} = Object;
 
 const DOM = {
-    getCurrentDirName,
-    getNotCurrentDirPath,
-    getParentDirPath,
     loadRemote,
     loadSocket,
     promptNewDir,
@@ -157,44 +154,6 @@ async function promptNew(typeName) {
     await CloudCmd.refresh({
         currentName,
     });
-}
-
-/**
- * get current directory name
- */
-export function getCurrentDirName() {
-    const href = DOM
-        .getCurrentDirPath()
-        .replace(/\/$/, '');
-    
-    const substr = href.substr(href, href.lastIndexOf('/'));
-    
-    return href.replace(`${substr}/`, '') || '/';
-}
-
-/**
- * get current directory path
- */
-export function getParentDirPath(panel) {
-    const path = DOM.getCurrentDirPath(panel);
-    const dirName = DOM.getCurrentDirName() + '/';
-    const index = path.lastIndexOf(dirName);
-    
-    if (path !== '/')
-        return path.slice(0, index);
-    
-    return path;
-}
-
-/**
- * get not current directory path
- */
-export function getNotCurrentDirPath() {
-    const panel = DOM.getPanel({
-        active: false,
-    });
-    
-    return DOM.getCurrentDirPath(panel);
 }
 
 /*
