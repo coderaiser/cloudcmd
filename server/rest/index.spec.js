@@ -1,3 +1,12 @@
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {
+    mkdir,
+    mkdtemp,
+    readFile,
+    rm,
+    writeFile,
+} from 'node:fs/promises';
 import {test, stub} from 'supertape';
 import {tryToCatch} from 'try-to-catch';
 import {serveOnce} from 'serve-once';
@@ -379,3 +388,196 @@ test('cloudcmd: rest: put: too large', async (t) => {
     t.equal(result, 'stream is larger than 1048576 bytes!');
     t.end();
 });
+
+const put = (name, body, overrides = {}) => {
+    const {
+        root = '/',
+        packer = 'tar',
+    } = overrides;
+    return new Promise((resolve) => {
+        const values = {
+            root,
+            packer,
+        };
+        
+        const config = (key) => values[key];
+        
+        _onPUT({
+            name,
+            config,
+            body: JSON.stringify(body),
+        }, (error, data) => {
+            resolve({
+                error,
+                data,
+            });
+        });
+    });
+};
+
+const createDir = async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'cloudcmd-rest-'));
+    await writeFile(join(dir, 'hello.txt'), 'hello');
+    await mkdir(join(dir, 'to'));
+    
+    return dir;
+};
+
+const emptyFields = [
+    ['/move', {
+        to: '/',
+    }, '"from" should be filled'],
+    ['/move', {
+        from: '/',
+    }, '"to" should be filled'],
+    ['/rename', {
+        to: '/',
+    }, '"from" should be filled'],
+    ['/rename', {
+        from: '/',
+    }, '"to" should be filled'],
+];
+
+for (const [name, body, message] of emptyFields) {
+    test(`rest: onPUT: ${name}: ${message}`, async (t) => {
+        const {error} = await put(name, body);
+        
+        t.equal(error.message, message);
+        t.end();
+    });
+}
+
+const bodyErrors = [
+    '/copy',
+    '/pack',
+    '/extract',
+];
+
+for (const name of bodyErrors) {
+    test(`rest: onPUT: ${name}: no from`, async (t) => {
+        const {error} = await put(name, {});
+        
+        t.equal(error, '{}');
+        t.end();
+    });
+}
+
+const beyondRoot = [
+    ['/move', {
+        from: '/../..',
+        to: '/',
+        names: [],
+    }],
+    ['/move', {
+        from: '/',
+        to: '/../..',
+        names: [],
+    }],
+    ['/copy', {
+        from: '/../..',
+        to: '/',
+        names: [],
+    }],
+    ['/copy', {
+        from: '/',
+        to: '/../..',
+        names: [],
+    }],
+    ['/rename', {
+        from: '/../..',
+        to: '/a',
+    }],
+    ['/rename', {
+        from: '/a',
+        to: '/../..',
+    }],
+    ['/pack', {
+        from: '/../..',
+        to: '/a',
+    }],
+    ['/pack', {
+        from: '/a',
+        to: '/../..',
+    }],
+    ['/extract', {
+        from: '/../..',
+    }],
+    ['/extract', {
+        from: '/a',
+        to: '/../..',
+    }],
+];
+
+for (const [name, body] of beyondRoot) {
+    test(`rest: onPUT: ${name}: beyond root: ${body.from} -> ${body.to}`, async (t) => {
+        const {error} = await put(name, body, {
+            root: '/tmp/cloudcmd-root',
+        });
+        
+        t.match(error.message, 'beyond root');
+        t.end();
+    });
+}
+
+test('rest: onPUT: unknown command', async (t) => {
+    const {error} = await put('/hello', {});
+    
+    t.notOk(error);
+    t.end();
+});
+
+test('rest: onPUT: copy', async (t) => {
+    const dir = await createDir();
+    
+    await put('/copy', {
+        from: dir,
+        to: join(dir, 'to'),
+        names: ['hello.txt'],
+    });
+    
+    const result = await readFile(join(dir, 'to', 'hello.txt'), 'utf8');
+    
+    await rm(dir, {
+        recursive: true,
+    });
+    
+    t.equal(result, 'hello');
+    t.end();
+});
+
+const packers = [
+    ['zip', 'hello.zip'],
+    ['tar', 'hello.tar.gz'],
+];
+
+for (const [packer, archive] of packers) {
+    test(`rest: onPUT: pack and extract: ${packer}`, async (t) => {
+        const dir = await createDir();
+        const to = join(dir, archive);
+        const out = join(dir, 'to');
+        
+        await put('/pack', {
+            from: dir,
+            to,
+            names: ['hello.txt'],
+        }, {
+            packer,
+        });
+        
+        await put('/extract', {
+            from: to,
+            to: out,
+        }, {
+            packer,
+        });
+        
+        const result = await readFile(join(out, 'hello.txt'), 'utf8');
+        
+        await rm(dir, {
+            recursive: true,
+        });
+        
+        t.equal(result, 'hello');
+        t.end();
+    });
+}

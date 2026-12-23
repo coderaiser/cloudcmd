@@ -367,3 +367,239 @@ function getDOM(overrides = {}) {
         },
     };
 }
+
+const initDOM = (dom) => {
+    globalThis.DOM = dom;
+    globalThis.CloudCmd = {
+        prefix: '',
+        emit: stub(),
+        config: stub().returns('cloudcmd'),
+    };
+};
+
+test('current-file: getCurrentName: no current file', (t) => {
+    initDOM({
+        getCurrentFile: stub(),
+    });
+    
+    const result = currentFile.getCurrentName();
+    
+    t.equal(result, '');
+    t.end();
+});
+
+test('current-file: getCurrentDirPath', (t) => {
+    initDOM({
+        getByDataName: stub().returns({
+            textContent: '/hello/',
+        }),
+    });
+    
+    const result = currentFile.getCurrentDirPath({});
+    
+    t.equal(result, '/hello/');
+    t.end();
+});
+
+test('current-file: getCurrentPath', (t) => {
+    initDOM({
+        getByTag: stub().returns([{
+            getAttribute: stub().returns('/fs/hello'),
+        }]),
+    });
+    
+    const result = currentFile.getCurrentPath({});
+    
+    t.equal(result, '/hello');
+    t.end();
+});
+
+test('current-file: getCurrentDirName: root', (t) => {
+    initDOM({
+        getCurrentDirPath: stub().returns('/'),
+    });
+    
+    const result = currentFile.getCurrentDirName();
+    
+    t.equal(result, '/');
+    t.end();
+});
+
+test('current-file: getNotCurrentDirPath', (t) => {
+    const panel = {};
+    const getCurrentDirPath = stub();
+    
+    initDOM({
+        getCurrentDirPath,
+        getPanel: stub().returns(panel),
+    });
+    
+    currentFile.getNotCurrentDirPath();
+    
+    t.calledWith(getCurrentDirPath, [panel]);
+    t.end();
+});
+
+test('current-file: getCurrentByName', (t) => {
+    const getByDataName = stub();
+    const panel = {};
+    
+    initDOM({
+        getByDataName,
+    });
+    
+    currentFile.getCurrentByName('hello', panel);
+    
+    t.calledWith(getByDataName, [
+        'js-file-aGVsbG8=',
+        panel,
+    ]);
+    t.end();
+});
+
+test('current-file: setCurrentFile: no file', (t) => {
+    const dom = {
+        getCurrentFile: stub(),
+    };
+    
+    initDOM(dom);
+    
+    const result = currentFile.setCurrentFile();
+    
+    t.equal(result, dom);
+    t.end();
+});
+
+test('current-file: setCurrentFile: history', (t) => {
+    const setHistory = stub();
+    let i = 0;
+    
+    initDOM({
+        setHistory,
+        getCurrentFile: stub().returns({
+            classList: {
+                remove: stub(),
+            },
+        }),
+        getCurrentDirPath: () => ++i === 1 ? '/' : '/hello',
+        isCurrentFile: stub().returns(true),
+        setTitle: stub(),
+        scrollIntoViewIfNeeded: stub(),
+        getCurrentName: stub(),
+    });
+    
+    currentFile.setCurrentFile({
+        classList: {
+            add: stub(),
+        },
+    });
+    
+    t.calledWith(setHistory, ['/fs/hello', null, '/fs/hello']);
+    t.end();
+});
+
+test('current-file: setCurrentByName', (t) => {
+    const current = {};
+    const setCurrentFile = stub();
+    
+    initDOM({
+        setCurrentFile,
+        getCurrentByName: stub().returns(current),
+    });
+    
+    currentFile.setCurrentByName('hello');
+    
+    t.calledWith(setCurrentFile, [current]);
+    t.end();
+});
+
+const getByPosition = (element) => {
+    const {document} = globalThis;
+    
+    globalThis.document = {
+        elementFromPoint: stub().returns(element),
+    };
+    
+    const result = currentFile.getCurrentByPosition({
+        x: 0,
+        y: 0,
+    });
+    
+    globalThis.document = document;
+    
+    return result;
+};
+
+const li = {
+    tagName: 'LI',
+};
+
+const children = [
+    ['LI', li],
+    ['SPAN', {
+        tagName: 'SPAN',
+        parentElement: li,
+    }],
+    ['A', {
+        tagName: 'A',
+        parentElement: {
+            parentElement: li,
+        },
+    }],
+];
+
+for (const [tagName, element] of children) {
+    test(`current-file: getCurrentByPosition: ${tagName}`, (t) => {
+        const result = getByPosition(element);
+        
+        t.equal(result, li);
+        t.end();
+    });
+}
+
+test('current-file: getCurrentByPosition: DIV', (t) => {
+    const result = getByPosition({
+        tagName: 'DIV',
+    });
+    
+    t.notOk(result);
+    t.end();
+});
+
+test('current-file: getCurrentByPosition: SPAN outside of list', (t) => {
+    const result = getByPosition({
+        tagName: 'SPAN',
+        parentElement: {
+            tagName: 'DIV',
+        },
+    });
+    
+    t.notOk(result);
+    t.end();
+});
+
+test('current-file: getCurrentFile', (t) => {
+    const getByClass = stub();
+    
+    initDOM({
+        getByClass,
+    });
+    
+    currentFile.getCurrentFile();
+    
+    t.calledWith(getByClass, [_CURRENT_FILE]);
+    t.end();
+});
+
+test('current-file: setTitle', (t) => {
+    const title = {};
+    
+    initDOM({
+        getByTag: stub().returns([title]),
+    });
+    
+    currentFile.setTitle('hello');
+    
+    t.equal(title.textContent, 'hello');
+    t.end();
+});

@@ -1,5 +1,9 @@
 import {test, stub} from 'supertape';
-import {isAudio, _detectType} from './types.js';
+import {
+    isAudio,
+    getType,
+    _detectType,
+} from './types.js';
 
 test('cloudcmd: client: view: types: isAudio', (t) => {
     const result = isAudio('hello.mp3');
@@ -47,5 +51,59 @@ test('cloudcmd: client: view: types: detectType: found', async (t) => {
     const result = await _detectType('/hello');
     
     t.equal(result, '.png');
+    t.end();
+});
+
+const byExtension = [
+    ['/hello.pdf', 'pdf'],
+    ['/hello.png', 'image'],
+    ['/hello.JPEG', 'image'],
+    ['/hello.mp3', 'media'],
+    ['/hello.mp4', 'media'],
+    ['/hello.html', 'html'],
+    ['/hello.md', 'markdown'],
+    ['/hello.txt', undefined],
+];
+
+for (const [path, type] of byExtension) {
+    test(`cloudcmd: client: view: types: getType: ${path}`, async (t) => {
+        const result = await getType(path);
+        
+        t.equal(result, type);
+        t.end();
+    });
+}
+
+test('cloudcmd: client: view: types: getType: no extension', async (t) => {
+    const {fetch} = globalThis;
+    
+    globalThis.fetch = stub().returns({
+        headers: [
+            ['content-type', 'image/png'],
+        ],
+    });
+    
+    const result = await getType('/hello');
+    
+    globalThis.fetch = fetch;
+    
+    t.equal(result, 'image');
+    t.end();
+});
+
+test('cloudcmd: client: view: types: detectType: no content type', async (t) => {
+    const {fetch} = globalThis;
+    
+    globalThis.fetch = stub().returns({
+        headers: [
+            ['server', 'cloudcmd'],
+        ],
+    });
+    
+    const result = await _detectType('/hello');
+    
+    globalThis.fetch = fetch;
+    
+    t.equal(result, '');
     t.end();
 });

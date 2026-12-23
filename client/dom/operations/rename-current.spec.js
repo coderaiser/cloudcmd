@@ -84,3 +84,79 @@ const stubCurrentFile = (fns = {}) => {
         setCurrentName,
     };
 };
+
+const rename = async (overrides = {}) => {
+    const {
+        to,
+        confirm = stub().returns([]),
+        error,
+    } = overrides;
+    const {CloudCmd} = globalThis;
+    
+    globalThis.CloudCmd = {
+        prefixURL: '',
+    };
+    
+    const setCurrentName = stub();
+    const refresh = stub();
+    
+    await renameCurrent(null, {
+        refresh,
+        Dialog: stubDialog({
+            prompt: stub().returns([null, to]),
+            confirm,
+        }),
+        currentFile: stubCurrentFile({
+            setCurrentName,
+            getCurrentName: stub().returns('hello'),
+            getCurrentByName: stub().returns(error),
+            getCurrentType: stub().returns('file'),
+        }),
+    });
+    
+    globalThis.CloudCmd = CloudCmd;
+    
+    return {
+        setCurrentName,
+        refresh,
+    };
+};
+
+test('cloudcmd: client: dom: renameCurrent: same name', async (t) => {
+    const {setCurrentName} = await rename({
+        to: 'hello',
+    });
+    
+    t.notCalled(setCurrentName);
+    t.end();
+});
+
+test('cloudcmd: client: dom: renameCurrent: overwrite: cancel', async (t) => {
+    const {refresh} = await rename({
+        to: 'world',
+        error: {},
+        confirm: stub().returns([true]),
+    });
+    
+    t.notCalled(refresh);
+    t.end();
+});
+
+test('cloudcmd: client: dom: renameCurrent: parent directory', async (t) => {
+    const noFiles = stub();
+    
+    await renameCurrent(null, {
+        refresh: stub(),
+        Dialog: {
+            alert: {
+                noFiles,
+            },
+        },
+        currentFile: stubCurrentFile({
+            getCurrentName: stub().returns('..'),
+        }),
+    });
+    
+    t.calledOnce(noFiles);
+    t.end();
+});

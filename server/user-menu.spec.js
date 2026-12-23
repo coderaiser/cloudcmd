@@ -1,5 +1,4 @@
-import {dirname, join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
 import {readFileSync} from 'node:fs';
 import {test, stub} from 'supertape';
 import {tryCatch} from 'try-catch';
@@ -7,8 +6,7 @@ import {serveOnce} from 'serve-once';
 import {putout} from 'putout';
 import {userMenu, _resolveCwd} from './user-menu.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 
 const {request} = serveOnce(userMenu);
 const userMenuPath = join(__dirname, '..', '.cloudcmd.menu.js');
@@ -164,3 +162,75 @@ function getUserMenuFile() {
     
     return code;
 }
+
+const failWith = (message, code) => stub(() => {
+    throw Object.assign(Error(message), {
+        code,
+    });
+});
+
+test('cloudcmd: user menu: read error', async (t) => {
+    const options = {
+        menuName: '.cloudcmd.menu.js',
+        readFile: failWith('access denied', 'EACCES'),
+        config: stub().returns(''),
+    };
+    
+    const {request} = serveOnce(userMenu);
+    
+    const {status} = await request.get(`/api/v1/user-menu?dir=${__dirname}`, {
+        options,
+    });
+    
+    t.equal(status, 404);
+    t.end();
+});
+
+test('cloudcmd: user menu: parse error: code frame', async (t) => {
+    const options = {
+        menuName: '.cloudcmd.menu.js',
+        readFile: stub().returns('sdfsdf /; s'),
+        config: stub().returns(''),
+    };
+    
+    const {request} = serveOnce(userMenu);
+    
+    const {body} = await request.get(`/api/v1/user-menu?dir=${__dirname}`, {
+        options,
+    });
+    
+    t.match(body, `e.code = 'frame'`);
+    t.end();
+});
+
+test('cloudcmd: user menu: not GET', async (t) => {
+    const options = {
+        menuName: '.cloudcmd.menu.js',
+        config: stub(),
+    };
+    
+    const {request} = serveOnce(userMenu);
+    
+    const {status} = await request.put(`/api/v1/user-menu`, {
+        options,
+    });
+    
+    t.equal(status, 404);
+    t.end();
+});
+
+test('cloudcmd: user menu: wrong prefix', async (t) => {
+    const options = {
+        menuName: '.cloudcmd.menu.js',
+        config: stub(),
+    };
+    
+    const {request} = serveOnce(userMenu);
+    
+    const {status} = await request.get(`/hello`, {
+        options,
+    });
+    
+    t.equal(status, 404);
+    t.end();
+});

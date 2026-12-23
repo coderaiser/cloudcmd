@@ -1,4 +1,12 @@
 import {createRequire} from 'node:module';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {
+    mkdtemp,
+    readFile,
+    rm,
+    writeFile,
+} from 'node:fs/promises';
 import {test, stub} from 'supertape';
 import {apiURL} from '#common/cloudfunc';
 import {
@@ -194,5 +202,171 @@ test('config: patch: too large', async (t) => {
     await done();
     
     t.equal(result, 'stream is larger than 1048576 bytes!');
+    t.end();
+});
+
+const createConfigFile = async (data) => {
+    const dir = await mkdtemp(join(tmpdir(), 'cloudcmd-config-'));
+    const configPath = join(dir, 'config.json');
+    
+    await writeFile(configPath, data);
+    
+    return {
+        dir,
+        configPath,
+    };
+};
+
+test('config: read and write file', async (t) => {
+    const {dir, configPath} = await createConfigFile('{"editor": "deepword"}');
+    const manage = createConfig({
+        configPath,
+    });
+    
+    manage('editor', 'dword');
+    await manage.write();
+    
+    const data = await readFile(configPath, 'utf8');
+    await rm(dir, {
+        recursive: true,
+    });
+    
+    const {editor} = JSON.parse(data);
+    
+    t.equal(editor, 'dword');
+    t.end();
+});
+
+test('config: subscribe', (t) => {
+    const manage = createConfig();
+    const fn = stub();
+    
+    manage.subscribe(fn);
+    manage('editor', 'dword');
+    
+    t.calledWith(fn, ['editor', 'dword']);
+    t.end();
+});
+
+test('config: unsubscribe', (t) => {
+    const manage = createConfig();
+    const fn = stub();
+    
+    manage.subscribe(fn);
+    manage.unsubscribe(fn);
+    manage('editor', 'dword');
+    
+    t.notCalled(fn);
+    t.end();
+});
+
+test('config: listen: no config dialog', (t) => {
+    const manage = createConfig();
+    const socket = {
+        of: stub(),
+    };
+    
+    manage('configDialog', false);
+    manage.listen(socket);
+    
+    t.notCalled(socket.of);
+    t.end();
+});
+
+const connectSocket = (manage, auth) => {
+    const listeners = {};
+    const socket = {
+        emit: stub(),
+        on: (name, fn) => {
+            listeners[name] = fn;
+        },
+    };
+    
+    const io = {
+        of: () => ({
+            on: (name, fn) => fn(socket),
+        }),
+    };
+    
+    manage.listen(io, auth);
+    
+    return {
+        socket,
+        listeners,
+    };
+};
+
+test('config: listen: no auth: sends config', (t) => {
+    const manage = createConfig();
+    manage('auth', false);
+    
+    const {socket} = connectSocket(manage);
+    
+    t.calledWith(socket.emit, ['config', manage('*')]);
+    t.end();
+});
+
+test('config: listen: auth: reject', (t) => {
+    const manage = createConfig();
+    manage('auth', true);
+    
+    const auth = (accept, reject) => reject;
+    const {socket, listeners} = connectSocket(manage, auth);
+    
+    listeners.auth();
+    
+    t.calledWith(socket.emit, ['reject']);
+    t.end();
+});
+
+test('config: connection: message: write error', async (t) => {
+    const manage = createConfig();
+    
+    manage.write = stub().returns(Promise.reject(Error('no space')));
+    
+    const {socket, message} = getMessageListener(manage);
+    
+    message({
+        editor: 'dword',
+    });
+    
+    await new Promise(setImmediate);
+    
+    t.calledWith(socket.emit, ['err', 'no space']);
+    t.end();
+});
+
+test('config: connection: message: success', async (t) => {
+    const manage = createConfig();
+    const {socket, message} = getMessageListener(manage);
+    
+    const json = {
+        editor: 'dword',
+    };
+    
+    message(json);
+    await new Promise(setImmediate);
+    
+    t.calledWith(socket.send, [json]);
+    t.end();
+});
+
+test('config: middle: patch: disabled', async (t) => {
+    const manage = createConfig();
+    manage('configDialog', false);
+    
+    const send = stub();
+    const status = stub().returns({
+        send,
+    });
+    
+    await manage.middle({
+        url: `${apiURL}/config`,
+        method: 'PATCH',
+    }, {
+        status,
+    }, stub());
+    
+    t.calledWith(send, ['Config is disabled']);
     t.end();
 });
