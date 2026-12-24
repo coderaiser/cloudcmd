@@ -734,3 +734,30 @@ test('cloudcmd: rest: put: rename', async (t) => {
     t.equal(status, 200);
     t.end();
 });
+
+const failures = [
+    ['copy', {from: '/fixture', to: '/fixture', names: ['not-found', 'not-found-too']}],
+    ['move', {from: '/fixture', to: '/fixture/a.txt', names: ['not-found', 'not-found-too']}],
+    ['pack', {from: '/fixture', to: '/fixture/not-found/a.zip', names: ['not-found']}],
+];
+
+for (const [name, body] of failures) {
+    test(`cloudcmd: rest: ${name}: error: responds once`, async (t) => {
+        const {request} = serveOnce(cloudcmd, {
+            config: {
+                auth: false,
+                packer: 'zip',
+                root: new URL('../../test', import.meta.url).pathname,
+            },
+        });
+        
+        const {status} = await request.put(`/api/v1/${name}`, {
+            body,
+        });
+        
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        
+        t.equal(status, 404);
+        t.end();
+    });
+}
