@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {join} from 'node:path';
 import {promisify} from 'node:util';
+import {Readable} from 'node:stream';
 import test from 'supertape';
 import tar from 'tar-stream';
 import gunzip from 'gunzip-maybe';
@@ -47,12 +48,13 @@ test('cloudcmd: rest: pack: tar: get', async (t) => {
     
     const {body} = await request.get(`/api/v1/pack/fixture/pack`, {
         options,
-        type: 'stream',
+        type: 'buffer',
     });
     
     const extract = tar.extract();
     
-    body
+    Readable
+        .from([body])
         .pipe(gunzip())
         .pipe(extract);
     
