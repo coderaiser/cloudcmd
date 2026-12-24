@@ -582,3 +582,133 @@ for (const [packer, archive] of packers) {
         t.end();
     });
 }
+
+test('cloudcmd: rest: get: info', async (t) => {
+    const {status} = await request.get('/api/v1');
+    
+    t.equal(status, 200);
+    t.end();
+});
+
+test('cloudcmd: rest: get: not found', async (t) => {
+    const {status} = await request.get('/api/v1/hello');
+    
+    t.equal(status, 404);
+    t.end();
+});
+
+test('cloudcmd: rest: get: markdown', async (t) => {
+    const {body} = await request.get('/api/v1/markdown/HELP.md', {
+        options: {
+            config: {
+                root: new URL('../..', import.meta.url).pathname,
+            },
+        },
+    });
+    
+    t.match(body, '<h1');
+    t.end();
+});
+
+const archives = [
+    ['zip', 'hello.txt.zip'],
+    ['tar', 'hello.txt.tar.gz'],
+];
+
+for (const [packer, name] of archives) {
+    test(`cloudcmd: rest: get: pack: ${packer}`, async (t) => {
+        const dir = await createDir();
+        const {status} = await request.get(`/api/v1/pack${join(dir, name)}`, {
+            options: {
+                config: {
+                    packer,
+                    root: '/',
+                },
+            },
+        });
+        
+        await rm(dir, {
+            recursive: true,
+        });
+        
+        t.equal(status, 200);
+        t.end();
+    });
+}
+
+test('cloudcmd: rest: get: pack: beyond root', async (t) => {
+    const {body} = await request.get('/api/v1/pack/..%2F..%2Fetc', {
+        options: {
+            config: {
+                root: '/tmp',
+            },
+        },
+    });
+    
+    t.match(body, 'beyond root');
+    t.end();
+});
+
+const invalidNames = [
+    '',
+    '.',
+    '..',
+    'a/b',
+];
+
+for (const unsafe of invalidNames) {
+    test(`rest: onPUT: extract names: "${unsafe}"`, async (t) => {
+        const {error} = await put('/copy', {
+            from: '/a',
+            to: '/b',
+            names: [unsafe],
+        });
+        
+        t.match(error.message, 'without path separators');
+        t.end();
+    });
+}
+
+test('rest: onPUT: pack: without names', async (t) => {
+    const dir = await createDir();
+    const to = join(dir, 'hello.tar.gz');
+    
+    await put('/pack', {
+        from: join(dir, 'hello.txt'),
+        to,
+    });
+    
+    const [error] = await tryToCatch(readFile, to);
+    
+    await rm(dir, {
+        recursive: true,
+    });
+    
+    t.notOk(error);
+    t.end();
+});
+
+test('rest: onPUT: extract: without to', async (t) => {
+    const dir = await createDir();
+    const to = join(dir, 'to.tar.gz');
+    
+    await put('/pack', {
+        from: join(dir, 'hello.txt'),
+        to,
+    });
+    await rm(join(dir, 'to'), {
+        recursive: true,
+    });
+    await put('/extract', {
+        from: to,
+    });
+    
+    const result = await readFile(join(dir, 'to', 'hello.txt'), 'utf8');
+    
+    await rm(dir, {
+        recursive: true,
+    });
+    
+    t.equal(result, 'hello');
+    t.end();
+});

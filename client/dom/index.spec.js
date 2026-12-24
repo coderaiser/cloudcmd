@@ -525,3 +525,359 @@ test('cloudcmd: client: dom: changePanel', async (t) => {
     t.calledWith(setCurrentFile, args);
     t.end();
 });
+
+const initXHR = (overrides = {}) => {
+    const {
+        status = 200,
+        response = '',
+    } = overrides;
+    
+    globalThis.XMLHttpRequest = class {
+        DONE = 4;
+        readyState = 4;
+        status = status;
+        statusText = response;
+        response = response;
+        responseText = response;
+        open = stub();
+        setRequestHeader = stub();
+        getResponseHeader = () => 'text/plain';
+        send() {
+            this.onreadystatechange({
+                target: this,
+            });
+        }
+    };
+    
+    globalThis.document = {
+        querySelector: stub().returns({
+            setAttribute: stub(),
+            classList: {
+                add: stub(),
+                remove: stub(),
+            },
+        }),
+    };
+};
+
+const initRequest = (dom, {xhr, info} = {}) => {
+    initXHR(xhr);
+    initDOM(dom, {
+        info,
+        cloudcmd: {
+            prefix: '',
+            prefixURL: '',
+            log: stub(),
+        },
+    });
+    
+    globalThis.DOM = {
+        hide: stub(),
+        show: stub(),
+    };
+};
+
+const restoreRequest = ({DOM, document, XMLHttpRequest}) => {
+    globalThis.DOM = DOM;
+    globalThis.document = document;
+    globalThis.XMLHttpRequest = XMLHttpRequest;
+};
+
+const getGlobals = () => {
+    const {
+        DOM,
+        document,
+        XMLHttpRequest,
+    } = globalThis;
+    
+    return {
+        DOM,
+        document,
+        XMLHttpRequest,
+    };
+};
+
+test('cloudcmd: client: dom: loadCurrentHash', async (t) => {
+    const globals = getGlobals();
+    
+    initRequest({
+        getCurrentPath: stub().returns('/hello'),
+    }, {
+        xhr: {
+            response: 'abc',
+        },
+    });
+    
+    const result = await DOM.loadCurrentHash({});
+    
+    restoreRequest(globals);
+    
+    t.equal(result, 'abc');
+    t.end();
+});
+
+test('cloudcmd: client: dom: getCurrentData: directory', async (t) => {
+    const globals = getGlobals();
+    
+    initRequest({
+        getCurrentPath: stub().returns('/hello'),
+        isCurrentIsDir: stub().returns(true),
+    }, {
+        xhr: {
+            response: 'files',
+        },
+    });
+    
+    const [, data] = await DOM.getCurrentData({});
+    
+    restoreRequest(globals);
+    
+    t.equal(data, 'files');
+    t.end();
+});
+
+test('cloudcmd: client: dom: getCurrentData: file', async (t) => {
+    const globals = getGlobals();
+    const saveDataToStorage = stub();
+    
+    initRequest({
+        saveDataToStorage,
+        getCurrentPath: stub().returns('/hello'),
+        isCurrentIsDir: stub().returns(false),
+        checkStorageHash: stub().returns(['new', 'old']),
+    }, {
+        xhr: {
+            response: 'content',
+        },
+    });
+    
+    await DOM.getCurrentData({});
+    
+    restoreRequest(globals);
+    
+    t.calledWith(saveDataToStorage, ['/hello', 'content', 'new']);
+    t.end();
+});
+
+test('cloudcmd: client: dom: getCurrentData: from storage', async (t) => {
+    const {localStorage} = globalThis;
+    
+    globalThis.localStorage = {
+        getItem: stub().returns('cached'),
+    };
+    
+    initDOM({
+        getCurrentPath: stub().returns('/hello'),
+        isCurrentIsDir: stub().returns(false),
+        checkStorageHash: stub().returns(['same', 'same']),
+    });
+    
+    const [, data] = await DOM.getCurrentData({});
+    
+    globalThis.localStorage = localStorage;
+    
+    t.equal(data, 'cached');
+    t.end();
+});
+
+test('cloudcmd: client: dom: checkStorageHash', async (t) => {
+    const {localStorage} = globalThis;
+    
+    globalThis.localStorage = {
+        getItem: stub().returns('stored'),
+    };
+    
+    initDOM({
+        loadCurrentHash: stub().returns('loaded'),
+    });
+    
+    const result = await DOM.checkStorageHash('/hello');
+    
+    globalThis.localStorage = localStorage;
+    
+    const expected = [
+        'loaded',
+        'stored',
+    ];
+    
+    t.deepEqual(result, expected);
+    t.end();
+});
+
+test('cloudcmd: client: dom: saveDataToStorage', async (t) => {
+    const {localStorage} = globalThis;
+    const setItem = stub();
+    
+    globalThis.localStorage = {
+        setItem,
+    };
+    
+    initDOM({
+        isCurrentIsDir: stub().returns(false),
+        loadCurrentHash: stub().returns('hash'),
+    });
+    
+    await DOM.saveDataToStorage('/hello', 'data');
+    
+    globalThis.localStorage = localStorage;
+    
+    t.calledWith(setItem, ['/hello-data', 'data']);
+    t.end();
+});
+
+test('cloudcmd: client: dom: setHistory', (t) => {
+    const {history} = globalThis;
+    const pushState = stub();
+    
+    globalThis.history = {
+        pushState,
+    };
+    
+    initDOM({}, {
+        cloudcmd: {
+            prefix: '/prefix',
+        },
+    });
+    
+    DOM.setHistory(null, 'title', '/fs');
+    
+    globalThis.history = history;
+    
+    t.calledWith(pushState, [null, 'title', '/prefix/fs']);
+    t.end();
+});
+
+test('cloudcmd: client: dom: getRefreshButton', (t) => {
+    const getByDataName = stub();
+    const panel = {};
+    
+    initDOM({
+        getByDataName,
+    });
+    
+    DOM.getRefreshButton(panel);
+    
+    t.calledWith(getByDataName, ['js-refresh', panel]);
+    t.end();
+});
+
+test('cloudcmd: client: dom: getFiles: empty', (t) => {
+    initDOM({
+        getByDataName: stub().returns({}),
+    });
+    
+    const result = DOM.getFiles();
+    const expected = [];
+    
+    t.deepEqual(result, expected);
+    t.end();
+});
+
+test('cloudcmd: client: dom: loadSocket', (t) => {
+    const loadRemote = stub();
+    const callback = stub();
+    
+    initDOM({
+        loadRemote,
+    });
+    
+    DOM.loadSocket(callback);
+    
+    const args = ['socket', {
+        name: 'io',
+    },
+    callback];
+    
+    t.calledWith(loadRemote, args);
+    t.end();
+});
+
+const prompts = [
+    'promptNewDir',
+    'promptNewFile',
+];
+
+for (const name of prompts) {
+    test(`cloudcmd: client: dom: ${name}: cancel`, async (t) => {
+        const prompt = stub().returns([true]);
+        
+        initDOM({
+            Dialog: {
+                prompt,
+            },
+            getCurrentDirPath: stub().returns('/'),
+            getCurrentName: stub().returns('..'),
+        });
+        
+        await DOM[name]();
+        
+        t.calledOnce(prompt);
+        t.end();
+    });
+    
+    test(`cloudcmd: client: dom: ${name}: refresh`, async (t) => {
+        const globals = getGlobals();
+        const refresh = stub();
+        
+        initRequest({
+            Dialog: {
+                prompt: stub().returns([null, 'world']),
+            },
+            getCurrentDirPath: stub().returns('/'),
+            getCurrentName: stub().returns('hello'),
+        });
+        
+        globalThis.CloudCmd.refresh = refresh;
+        
+        await DOM[name]();
+        
+        restoreRequest(globals);
+        
+        const args = [{
+            currentName: 'world',
+        }];
+        
+        t.calledWith(refresh, args);
+        t.end();
+    });
+}
+
+test('cloudcmd: client: dom: updateCurrentInfo', (t) => {
+    const files = {
+        children: [],
+        getAttribute: stub().returns('js-left'),
+    };
+    
+    const current = {
+        parentElement: {
+            children: [],
+            parentElement: files,
+        },
+    };
+    
+    initDOM({
+        getPanel: stub().returns({
+            ...files,
+            dataset: {
+                name: 'js-left',
+            },
+        }),
+        getFiles: stub().returns([]),
+        getCurrentName: stub().returns('hello.txt'),
+        getCurrentDirName: stub(),
+        getCurrentDirPath: stub(),
+        getParentDirPath: stub(),
+        getCurrentLink: stub(),
+        getCurrentMode: stub(),
+        getCurrentPath: stub(),
+        getCurrentSize: stub(),
+        isCurrentIsDir: stub(),
+        isSelected: stub(),
+    });
+    
+    current.parentElement.parentElement = files;
+    DOM.updateCurrentInfo(current);
+    
+    t.equal(CurrentInfo.ext, '.txt');
+    t.end();
+});

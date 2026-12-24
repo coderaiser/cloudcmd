@@ -370,3 +370,40 @@ test('config: middle: patch: disabled', async (t) => {
     t.calledWith(send, ['Config is disabled']);
     t.end();
 });
+
+test('config: patch: success', async (t) => {
+    const manage = createConfig();
+    const {port, done} = await connect({
+        configManager: manage,
+    });
+    
+    const response = await fetch(`http://127.0.0.1:${port}/api/v1/config`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+            editor: 'dword',
+        }),
+    });
+    
+    const result = await response.text();
+    
+    await done();
+    
+    t.equal(result, 'config: ok("editor")');
+    t.end();
+});
+
+test('config: middle: get', async (t) => {
+    const {port, done} = await connect({
+        configManager: createConfig(),
+    });
+    
+    const response = await fetch(`http://127.0.0.1:${port}/api/v1/config`);
+    const {auth} = await response.json();
+    
+    await done();
+    const result = typeof auth;
+    const expected = 'boolean';
+    
+    t.equal(result, expected);
+    t.end();
+});

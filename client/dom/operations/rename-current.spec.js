@@ -94,7 +94,7 @@ const rename = async (overrides = {}) => {
     
     const {CloudCmd} = globalThis;
     
-    globalThis.CloudCmd = {
+    globalThis.CloudCmd ||= {
         prefixURL: '',
     };
     
@@ -159,5 +159,80 @@ test('cloudcmd: client: dom: renameCurrent: parent directory', async (t) => {
     });
     
     t.calledOnce(noFiles);
+    t.end();
+});
+
+const initXHR = (status) => {
+    globalThis.XMLHttpRequest = class {
+        DONE = 4;
+        readyState = 4;
+        status = status;
+        response = '';
+        responseText = '';
+        open = stub();
+        setRequestHeader = stub();
+        getResponseHeader = () => 'text/plain';
+        send() {
+            this.onreadystatechange({
+                target: this,
+            });
+        }
+    };
+};
+
+const renameRequest = async (status) => {
+    const {
+        CloudCmd,
+        DOM,
+        document,
+        localStorage,
+        XMLHttpRequest,
+    } = globalThis;
+    
+    initXHR(status);
+    
+    globalThis.CloudCmd = {
+        prefixURL: '',
+        log: stub(),
+    };
+    
+    globalThis.DOM = {
+        hide: stub(),
+        show: stub(),
+    };
+    
+    globalThis.document = {
+        querySelector: stub().returns({
+            setAttribute: stub(),
+            classList: {
+                add: stub(),
+                remove: stub(),
+            },
+        }),
+    };
+    
+    globalThis.localStorage = {
+        removeItem: stub(),
+    };
+    
+    const result = await rename({
+        to: 'world',
+    });
+    
+    Object.assign(globalThis, {
+        CloudCmd,
+        DOM,
+        document,
+        localStorage,
+        XMLHttpRequest,
+    });
+    
+    return result;
+};
+
+test('cloudcmd: client: dom: renameCurrent: success', async (t) => {
+    const {setCurrentName} = await renameRequest(200);
+    
+    t.calledWith(setCurrentName, ['world', undefined]);
     t.end();
 });
