@@ -305,7 +305,7 @@ async function readConfig(name) {
     
     const {default: forEachKey} = await import('for-each-key');
     
-    const data = await import(name, {
+    const {default: data} = await import(name, {
         with: {
             type: 'json',
         },
