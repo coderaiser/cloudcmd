@@ -1,5 +1,8 @@
 import {spawnSync} from 'node:child_process';
-import {mkdtempDisposableSync} from 'node:fs';
+import {
+    mkdtempDisposableSync,
+    writeFileSync,
+} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import process from 'node:process';
@@ -123,3 +126,14 @@ for (const args of wrongArgs) {
         t.end();
     });
 }
+
+test('cloudcmd: bin: cli: --config', (t) => {
+    using dir = mkdtempDisposableSync(join(tmpdir(), 'cloudcmd-config-'));
+    const path = join(dir.path, 'config.json');
+    
+    writeFileSync(path, '{"editor": "deepword"}');
+    const stdout = readConfig(['--config', path]);
+    
+    t.match(stdout, /editor\s+\| deepword/);
+    t.end();
+});
