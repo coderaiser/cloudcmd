@@ -216,13 +216,14 @@ export async function loadCurrentSize(currentFile, overrides = {}) {
     } = overrides;
     
     const current = currentFile || DOM.getCurrentFile();
+    
+    if (DOM.getCurrentName(current) === '..')
+        return;
+    
     const query = '?size';
     const link = DOM.getCurrentPath(current);
     
     images.show.load();
-    
-    if (name === '..')
-        return;
     
     const [, size] = await read(link + query);
     

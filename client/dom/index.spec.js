@@ -898,11 +898,8 @@ test('cloudcmd: client: dom: loadCurrentSize', async (t) => {
     initDOM({
         setCurrentSize,
         getCurrentPath: stub().returns('/hello'),
+        getCurrentName: stub().returns('hello'),
     });
-    
-    const {name} = globalThis;
-    
-    globalThis.name = '';
     
     await DOM.loadCurrentSize(current, {
         read: stub().returns([null, '1kb']),
@@ -913,8 +910,6 @@ test('cloudcmd: client: dom: loadCurrentSize', async (t) => {
             hide: stub(),
         },
     });
-    
-    globalThis.name = name;
     
     t.calledWith(setCurrentSize, ['1kb', current]);
     t.end();
