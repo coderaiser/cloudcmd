@@ -28,6 +28,18 @@ const swap = wraptile((fn, a, b) => fn(b, a));
 const isWin32 = process.platform === 'win32';
 const {apiURL} = CloudFunc;
 
+const once = (fn) => {
+    let called = false;
+    
+    return (...args) => {
+        if (called)
+            return;
+        
+        called = true;
+        fn(...args);
+    };
+};
+
 const UserError = (msg) => {
     const error = Error(msg);
     
@@ -231,7 +243,7 @@ async function onPUT({name, fs, moveFiles, config, body}, callback) {
             return callback(errorNames);
         
         const msg = getMoveMsg(names);
-        const fn = swap(callback, msg);
+        const fn = once(swap(callback, msg));
         
         const [errorFrom, fromRooted] = tryCatch(root.resolve, from, rootDir);
         
@@ -429,13 +441,15 @@ function getPacker(operation, packer) {
 
 export const _getPacker = getPacker;
 
-function operation(op, packer, from, to, names, fn) {
-    if (!fn) {
-        fn = names;
+function operation(op, packer, from, to, names, callback) {
+    if (!callback) {
+        callback = names;
         names = [
             path.basename(from),
         ];
     }
+    
+    const fn = once(callback);
     
     const packerFn = getPacker(op, packer);
     const pack = packerFn(from, to, names);
@@ -459,7 +473,9 @@ function operation(op, packer, from, to, names, fn) {
 
 export const _operation = operation;
 
-function copy(from, to, names, fn) {
+function copy(from, to, names, callback) {
+    const fn = once(callback);
+    
     copymitter(from, to, names)
         .on('error', fn)
         .on('progress', (count) => {
