@@ -14,7 +14,7 @@ transpile('');
 
 const PREFIX = '/api/v1/user-menu';
 
-export const userMenu = currify(async ({menuName, readFile = _readFile, config}, req, res, next) => {
+export const userMenu = currify(async ({menuName, readFile = _readFile, config, findUp}, req, res, next) => {
     if (!req.url.startsWith(PREFIX))
         return next();
     
@@ -27,6 +27,7 @@ export const userMenu = currify(async ({menuName, readFile = _readFile, config},
             menuName,
             readFile,
             config,
+            findUp,
         });
     
     next();
@@ -38,7 +39,7 @@ function resolveCwd(dir, rootDir) {
 
 export const _resolveCwd = resolveCwd;
 
-async function onGET({req, res, menuName, readFile, config}) {
+async function onGET({req, res, menuName, readFile, config, findUp}) {
     const {dir} = req.query;
     const url = req.url.replace(PREFIX, '');
     
@@ -55,9 +56,9 @@ async function onGET({req, res, menuName, readFile, config}) {
             readFile,
         });
     
-    const {findUp} = await import('find-up');
+    const find = findUp || (await import('find-up')).findUp;
     
-    const [errorFind, currentMenuPath] = await tryToCatch(findUp, [menuName], {
+    const [errorFind, currentMenuPath] = await tryToCatch(find, [menuName], {
         cwd,
         stopAt: normalize(rootDir || '/'),
     });

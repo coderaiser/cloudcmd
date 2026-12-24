@@ -24,7 +24,7 @@ const isString = (a) => typeof a === 'string';
 const {assign} = Object;
 const {isArray} = Array;
 
-const lifo = currify((fn, el, cb, name) => fn(name, el, cb));
+const addEvent = currify((events, el, cb, name) => events.add(name, el, cb));
 const series = wraptile((...a) => {
     for (const f of a)
         f();
@@ -33,8 +33,6 @@ const series = wraptile((...a) => {
 const isFn = (a) => typeof a === 'function';
 
 const noop = () => {};
-const addEvent = lifo(Events.add);
-
 const loadCSS = load.css;
 
 let Loading = false;
@@ -47,9 +45,6 @@ CloudCmd[Name] = {
     hide,
 };
 
-const Info = DOM.CurrentInfo;
-const {Key} = CloudCmd;
-
 const basename = (a) => a
     .split('/')
     .pop();
@@ -59,13 +54,23 @@ let TemplateAudio;
 let Overlay;
 
 const Config = {
-    beforeShow: () => {
-        Images.hide();
+    beforeShow: (overrides = {}) => {
+        const {
+            images = Images,
+            Key = CloudCmd.Key,
+        } = overrides;
+        
+        images.hide();
         Key.unsetBind();
     },
     
-    beforeClose: () => {
-        Events.rmKey(listener);
+    beforeClose: (overrides = {}) => {
+        const {
+            events = Events,
+            Key = CloudCmd.Key,
+        } = overrides;
+        
+        events.rmKey(listener);
         Key.setBind();
     },
     
@@ -84,30 +89,42 @@ const Config = {
 
 export const _Config = Config;
 
-export async function init() {
-    await loadAll();
+export async function init(overrides = {}) {
+    const {events = Events} = overrides;
     
-    const events = [
+    await loadAll(overrides);
+    
+    const names = [
         'click',
         'contextmenu',
     ];
     
-    events.forEach(addEvent(
+    names.forEach(addEvent(
+        events,
         Overlay,
         onOverlayClick,
     ));
 }
 
-export async function show(data, options = {}) {
-    const prefixURL = CloudCmd.prefixURL + FS;
+export async function show(data, options = {}, overrides = {}) {
+    const {
+        CloudCmd: cloudCmd = CloudCmd,
+        Info = DOM.CurrentInfo,
+        events = Events,
+        images = Images,
+        modal = _modal,
+        createElement = _createElement,
+    } = overrides;
+    
+    const prefixURL = cloudCmd.prefixURL + FS;
     
     if (Loading)
         return;
     
     if (!options || options.bindKeys !== false)
-        Events.addKey(listener);
+        events.addKey(listener);
     
-    El = _createElement('div', {
+    El = createElement('div', {
         className: 'view',
         notAppend: true,
     });
@@ -120,31 +137,31 @@ export async function show(data, options = {}) {
         else
             El.append(data);
         
-        _modal.open(El, initConfig(options));
+        modal.open(El, initConfig(options));
         return;
     }
     
-    Images.show.load();
+    images.show.load();
     
     const path = prefixURL + Info.path;
     const type = options.raw ? '' : await getType(path);
     
     if (type === 'markdown')
-        return await CloudCmd.Markdown.show(Info.path);
+        return await cloudCmd.Markdown.show(Info.path);
     
     if (type === 'html')
-        return viewHtml(path);
+        return viewHtml(path, overrides);
     
     if (type === 'image')
-        return viewImage(Info.path, prefixURL);
+        return viewImage(Info.path, prefixURL, overrides);
     
     if (type === 'media')
-        return await viewMedia(path);
+        return await viewMedia(path, overrides);
     
     if (type === 'pdf')
-        return viewPDF(path);
+        return viewPDF(path, overrides);
     
-    return await viewFile();
+    return await viewFile(overrides);
 }
 
 export {
@@ -175,22 +192,33 @@ export const _viewHtml = viewHtml;
 
 function viewHtml(src, overrides = {}) {
     const {modal = _modal} = overrides;
-    modal.open(createIframe(src), Config);
+    modal.open(createIframe(src, overrides), Config);
 }
 
-function viewPDF(src) {
-    const element = createIframe(src);
+function viewPDF(src, overrides = {}) {
+    const {
+        CloudCmd: cloudCmd = CloudCmd,
+        Info = DOM.CurrentInfo,
+        modal = _modal,
+    } = overrides;
+    
+    const element = createIframe(src, overrides);
     
     const options = assign({}, Config);
     
-    if (CloudCmd.config('showFileName'))
+    if (cloudCmd.config('showFileName'))
         options.title = Info.name;
     
-    _modal.open(element, options);
+    modal.open(element, options);
 }
 
-async function viewMedia(path) {
-    const [e, element] = await getMediaElement(path);
+async function viewMedia(path, overrides = {}) {
+    const {
+        modal = _modal,
+        alert = globalThis.alert,
+    } = overrides;
+    
+    const [e, element] = await getMediaElement(path, overrides);
     
     if (e)
         return alert(e);
@@ -207,23 +235,31 @@ async function viewMedia(path) {
         },
     };
     
-    _modal.open(element, allConfig);
+    modal.open(element, allConfig);
 }
 
-async function viewFile() {
+async function viewFile(overrides = {}) {
+    const {
+        CloudCmd: cloudCmd = CloudCmd,
+        Info = DOM.CurrentInfo,
+        images = Images,
+        modal = _modal,
+        createTextNode = (a) => document.createTextNode(a),
+    } = overrides;
+    
     const [error, data] = await Info.getData();
     
     if (error)
-        return Images.hide();
+        return images.hide();
     
-    const element = document.createTextNode(data);
+    const element = createTextNode(data);
     const options = Config;
     
-    if (CloudCmd.config('showFileName'))
+    if (cloudCmd.config('showFileName'))
         options.title = Info.name;
     
     El.append(element);
-    _modal.open(El, options);
+    modal.open(El, options);
 }
 
 const copy = (a) => assign({}, a);
@@ -255,19 +291,27 @@ function initConfig(options) {
     return config;
 }
 
-export function hide() {
-    _modal.close();
+export function hide(overrides = {}) {
+    const {modal = _modal} = overrides;
+    modal.close();
 }
 
-function viewImage(path, prefixURL) {
+function viewImage(path, prefixURL, overrides = {}) {
+    const {
+        Info = DOM.CurrentInfo,
+        modal = _modal,
+        getCurrentPath = DOM.getCurrentPath,
+    } = overrides;
+    
     const isSupportedImage = (a) => isImage(a) || a === path;
+    
     const makeTitle = (path) => ({
         href: `${prefixURL}${path}`,
         title: encode(basename(path)),
     });
     
     const names = Info.files
-        .map(DOM.getCurrentPath)
+        .map(getCurrentPath)
         .filter(isSupportedImage);
     
     const titles = names.map(makeTitle);
@@ -289,13 +333,19 @@ function viewImage(path, prefixURL) {
         ...imageConfig,
     };
     
-    _modal.open(titles, config);
+    modal.open(titles, config);
 }
 
-async function getMediaElement(src) {
+async function getMediaElement(src, overrides = {}) {
+    const {
+        Info = DOM.CurrentInfo,
+        files = Files,
+        createElement = _createElement,
+    } = overrides;
+    
     check(src);
     
-    const [error, template] = await tryToCatch(Files.get, 'view/media-tmpl');
+    const [error, template] = await tryToCatch(files.get, 'view/media-tmpl');
     
     if (error)
         return [error];
@@ -314,7 +364,7 @@ async function getMediaElement(src) {
         name,
     });
     
-    const element = _createElement('div', {
+    const element = createElement('div', {
         innerHTML,
     });
     
@@ -326,27 +376,37 @@ function check(src) {
         throw Error('src should be a string!');
 }
 
-async function loadAll() {
-    const {DIR_DIST} = CloudCmd;
+async function loadAll(overrides = {}) {
+    const {
+        CloudCmd: cloudCmd = CloudCmd,
+        css = loadCSS,
+    } = overrides;
+    
+    const {DIR_DIST} = cloudCmd;
     
     time(`${Name} load`);
     
     Loading = true;
-    await loadCSS(`${DIR_DIST}/view.css`);
+    await css(`${DIR_DIST}/view.css`);
     Loading = false;
 }
 
-function onOverlayClick(event) {
+function onOverlayClick(event, overrides = {}) {
     const position = {
         x: event.clientX,
         y: event.clientY,
     };
     
-    setCurrentByPosition(position);
+    setCurrentByPosition(position, overrides);
 }
 
-function setCurrentByPosition(position) {
-    const element = DOM.getCurrentByPosition(position);
+function setCurrentByPosition(position, overrides = {}) {
+    const {
+        dom = DOM,
+        Info = DOM.CurrentInfo,
+    } = overrides;
+    
+    const element = dom.getCurrentByPosition(position);
     
     if (!element)
         return;
@@ -359,15 +419,20 @@ function setCurrentByPosition(position) {
     if (!isFiles && !isFilesPassive)
         return;
     
-    const isCurrent = DOM.isCurrentFile(element);
+    const isCurrent = dom.isCurrentFile(element);
     
     if (isCurrent)
         return;
     
-    DOM.setCurrentFile(element);
+    dom.setCurrentFile(element);
 }
 
-function listener({keyCode}) {
+export const _listener = listener;
+export const _onOverlayClick = onOverlayClick;
+
+function listener({keyCode}, overrides = {}) {
+    const {Key = CloudCmd.Key} = overrides;
+    
     if (keyCode === Key.ESC)
-        hide();
+        hide(overrides);
 }

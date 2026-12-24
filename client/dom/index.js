@@ -209,20 +209,25 @@ export function getCurrentSize(currentFile) {
  * get size
  * @currentFile
  */
-export async function loadCurrentSize(currentFile) {
+export async function loadCurrentSize(currentFile, overrides = {}) {
+    const {
+        read = RESTful.read,
+        images = Images,
+    } = overrides;
+    
     const current = currentFile || DOM.getCurrentFile();
     const query = '?size';
     const link = DOM.getCurrentPath(current);
     
-    Images.show.load();
+    images.show.load();
     
     if (name === '..')
         return;
     
-    const [, size] = await RESTful.read(link + query);
+    const [, size] = await read(link + query);
     
     DOM.setCurrentSize(size, current);
-    Images.hide();
+    images.hide();
     
     return current;
 }
@@ -278,7 +283,8 @@ export function getCurrentOwner(currentFile) {
  *
  * @param currentFile
  */
-export async function getCurrentData(currentFile) {
+export async function getCurrentData(currentFile, overrides = {}) {
+    const {read = RESTful.read} = overrides;
     const {Dialog} = DOM;
     const Info = DOM.CurrentInfo;
     const current = currentFile || DOM.getCurrentFile();
@@ -305,7 +311,7 @@ export async function getCurrentData(currentFile) {
     if (hash === hashNew)
         return [null, await Storage.get(`${path}-data`)];
     
-    const [e, data] = await RESTful.read(path);
+    const [e, data] = await read(path);
     
     if (e)
         return [
@@ -345,21 +351,27 @@ export function getAllFiles() {
 /**
  * open dialog with expand selection
  */
-export async function expandSelection() {
+export async function expandSelection(overrides = {}) {
+    const {
+        select = selectByPattern,
+    } = overrides;
     const msg = 'expand';
     const {files} = CurrentInfo;
     
-    await selectByPattern(msg, files);
+    await select(msg, files);
 }
 
 /**
  * open dialog with shrink selection
  */
-export async function shrinkSelection() {
+export async function shrinkSelection(overrides = {}) {
+    const {
+        select = selectByPattern,
+    } = overrides;
     const msg = 'shrink';
     const {files} = CurrentInfo;
     
-    await selectByPattern(msg, files);
+    await select(msg, files);
 }
 
 /**

@@ -24,8 +24,10 @@ Chars([]);
 const {assign} = Object;
 const binder = createBinder();
 
-const bind = () => {
-    Events.addKey(listener, true);
+const bind = (overrides = {}) => {
+    const {addKey = Events.addKey} = overrides;
+    
+    addKey(listener, true);
     binder.setBind();
 };
 
@@ -119,7 +121,8 @@ function fromCharCode(keyIdentifier) {
     return String.fromCharCode(hex);
 }
 
-export async function _switchKey(event) {
+export async function _switchKey(event, overrides = {}) {
+    const {writeText = (a) => clipboard.writeText(a)} = overrides;
     const Info = DOM.CurrentInfo;
     let i;
     let isSelected;
@@ -465,9 +468,7 @@ export async function _switchKey(event) {
             return;
         
         event.preventDefault();
-        clipboard
-            .writeText(Info.dirPath)
-            .catch(CloudCmd.log);
+        writeText(Info.dirPath).catch(CloudCmd.log);
         
         break;
     
