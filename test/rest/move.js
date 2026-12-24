@@ -1,5 +1,6 @@
 import {EventEmitter} from 'node:events';
 import wait from '@iocmd/wait';
+import {moveFiles as originalMoveFiles} from '@cloudcmd/move-files';
 import {test, stub} from 'supertape';
 import {serveOnce} from 'serve-once';
 import {cloudcmd} from '#server/cloudcmd';
@@ -33,6 +34,8 @@ test('cloudcmd: rest: move', async (t) => {
         }),
         wait(1000, emit, 'end'),
     ]);
+    
+    cloudcmd.depStore('moveFiles', originalMoveFiles);
     
     t.equal(body, 'move: ok("["move.txt"]")', 'should move');
     t.end();
