@@ -36,7 +36,7 @@ export default {
     'lint:ai': () => 'ningen client common server bin test',
     'fix:lint:ai': () => run('lint:ai', '--fix'),
     'lint:stream': () => run('lint', '-f stream'),
-    'test': () => [testEnv, `tape '{test}/**/*.js' '{bin,client,static,common,server}/**/*.spec.js' -f fail`],
+    'test': () => [testEnv, `tape 'test/**/*.js' '{bin,client,static,common,server}/**/*.spec.js' -f fail`],
     'test:e2e': () => `tape 'test-e2e/server/**/*.js'`,
     'test:e2e:menu': () => 'playwright test --project=menu',
     'test:e2e:client': () => 'playwright test',
