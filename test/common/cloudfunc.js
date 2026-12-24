@@ -102,7 +102,7 @@ test('cloudfunc: formatMsg', (t) => {
     t.end();
 });
 
-test('cloudfunc: formatMsg: no name', (t) => {
+test('cloudfunc: rendering: formatMsg: no name', (t) => {
     const msg = 'hello';
     const name = null;
     const status = 'ok';
@@ -158,14 +158,14 @@ test('cloudfunc: getHeaderField', (t) => {
     t.end();
 });
 
-test('cloudfunc: getPathLink: no url', (t) => {
+test('cloudfunc: rendering: getPathLink: no url', (t) => {
     const [error] = tryCatch(CloudFunc.getPathLink);
     
     t.ok(error, 'should throw when no url');
     t.end();
 });
 
-test('cloudfunc: getPathLink: no template', (t) => {
+test('cloudfunc: rendering: getPathLink: no template', (t) => {
     const url = 'http://abc.com';
     const prefix = '';
     const [error] = tryCatch(CloudFunc.getPathLink, url, prefix);

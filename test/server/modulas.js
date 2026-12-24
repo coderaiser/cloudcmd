@@ -17,7 +17,7 @@ const {request} = serveOnce(cloudcmd, {
     },
 });
 
-test('cloudcmd: modules', async (t) => {
+test('cloudcmd: modules: merge', async (t) => {
     const modules = {
         data: {
             FilePicker: {
