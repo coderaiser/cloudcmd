@@ -1009,3 +1009,17 @@ test('cloudcmd: client: dom: changePanel: restores file', (t) => {
     t.calledWith(setCurrentFile, args);
     t.end();
 });
+
+test('cloudcmd: client: dom: loadCurrentSize: parent directory', async (t) => {
+    const getCurrentPath = stub();
+    
+    initDOM({
+        getCurrentPath,
+        getCurrentName: stub().returns('..'),
+    });
+    
+    const [error] = await tryToCatch(DOM.loadCurrentSize, {});
+    
+    t.notOk(error);
+    t.end();
+});
