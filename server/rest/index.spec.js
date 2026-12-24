@@ -712,3 +712,25 @@ test('rest: onPUT: extract: without to', async (t) => {
     t.equal(result, 'hello');
     t.end();
 });
+
+test('cloudcmd: rest: put: rename', async (t) => {
+    const dir = await createDir();
+    const {status} = await request.put('/api/v1/rename', {
+        body: {
+            from: join(dir, 'hello.txt'),
+            to: join(dir, 'world.txt'),
+        },
+        options: {
+            config: {
+                root: '/',
+            },
+        },
+    });
+    
+    await rm(dir, {
+        recursive: true,
+    });
+    
+    t.equal(status, 200);
+    t.end();
+});

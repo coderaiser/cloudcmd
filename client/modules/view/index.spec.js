@@ -2,6 +2,10 @@ import autoGlobals from 'auto-globals';
 import {stub} from '@cloudcmd/stub';
 import {test as tape} from 'supertape';
 import {
+    init,
+    _show,
+    _listener,
+    _onOverlayClick,
     _initConfig,
     _viewHtml,
     _Config,
@@ -98,3 +102,294 @@ test('cloudcmd: client: view: createIframe: returns', (t) => {
     t.equal(result, el);
     t.end();
 });
+
+const getModal = () => ({
+    open: stub(),
+    close: stub(),
+});
+
+const getOverrides = (overrides = {}) => ({
+    CloudCmd: {
+        prefixURL: '',
+        config: stub().returns(true),
+        Markdown: {
+            show: stub(),
+        },
+    },
+    Info: {
+        path: '/hello.txt',
+        name: 'hello.txt',
+        files: [],
+        getData: stub().returns([null, 'data']),
+    },
+    events: {
+        addKey: stub(),
+        rmKey: stub(),
+        add: stub(),
+    },
+    images: {
+        hide: stub(),
+        show: {
+            load: stub(),
+        },
+    },
+    modal: getModal(),
+    createElement: stub().returns({
+        append: stub(),
+        addEventListener: stub(),
+    }),
+    createTextNode: stub(),
+    ...overrides,
+});
+
+test('cloudcmd: client: view: beforeShow', (t) => {
+    const unsetBind = stub();
+    
+    _Config.beforeShow({
+        images: {
+            hide: stub(),
+        },
+        Key: {
+            unsetBind,
+        },
+    });
+    
+    t.calledOnce(unsetBind);
+    t.end();
+});
+
+test('cloudcmd: client: view: beforeClose', (t) => {
+    const setBind = stub();
+    
+    _Config.beforeClose({
+        events: {
+            rmKey: stub(),
+        },
+        Key: {
+            setBind,
+        },
+    });
+    
+    t.calledOnce(setBind);
+    t.end();
+});
+
+test('cloudcmd: client: view: init', async (t) => {
+    const overrides = getOverrides({
+        css: stub(),
+    });
+    
+    await init(overrides);
+    
+    t.calledTwice(overrides.events.add);
+    t.end();
+});
+
+test('cloudcmd: client: view: show: data', async (t) => {
+    const overrides = getOverrides();
+    
+    await _show('hello', {}, overrides);
+    
+    t.calledOnce(overrides.modal.open);
+    t.end();
+});
+
+test('cloudcmd: client: view: show: array', async (t) => {
+    const append = stub();
+    const overrides = getOverrides({
+        createElement: stub().returns({
+            append,
+        }),
+    });
+    
+    await _show(['a', 'b'], {}, overrides);
+    
+    t.calledWith(append, ['a', 'b']);
+    t.end();
+});
+
+test('cloudcmd: client: view: show: file', async (t) => {
+    const overrides = getOverrides();
+    
+    await _show(null, {
+        raw: true,
+    }, overrides);
+    
+    t.calledWith(overrides.createTextNode, ['data']);
+    t.end();
+});
+
+test('cloudcmd: client: view: show: file: error', async (t) => {
+    const overrides = getOverrides();
+    
+    overrides.Info.getData = stub().returns([
+        Error('no'),
+    ]);
+    
+    await _show(null, {
+        raw: true,
+    }, overrides);
+    
+    t.calledOnce(overrides.images.hide);
+    t.end();
+});
+
+test('cloudcmd: client: view: show: markdown', async (t) => {
+    const overrides = getOverrides();
+    
+    overrides.Info.path = '/hello.md';
+    
+    await _show(null, {}, overrides);
+    
+    t.calledWith(overrides.CloudCmd.Markdown.show, ['/hello.md']);
+    t.end();
+});
+
+const frames = [
+    'html',
+    'pdf',
+];
+
+for (const extension of frames) {
+    test(`cloudcmd: client: view: show: ${extension}`, async (t) => {
+        const overrides = getOverrides();
+        
+        overrides.Info.path = `/hello.${extension}`;
+        
+        await _show(null, {}, overrides);
+        
+        t.calledOnce(overrides.modal.open);
+        t.end();
+    });
+}
+
+test('cloudcmd: client: view: show: image', async (t) => {
+    const overrides = getOverrides({
+        getCurrentPath: (a) => a,
+    });
+    
+    overrides.Info.path = '/a.png';
+    overrides.Info.files = [
+        '/a.png',
+        '/b.txt',
+    ];
+    
+    await _show(null, {}, overrides);
+    
+    const [[titles]] = overrides.modal.open.args;
+    const expected = [{
+        href: '/fs/a.png',
+        title: 'a.png',
+    }];
+    
+    t.deepEqual(titles, expected);
+    t.end();
+});
+
+test('cloudcmd: client: view: show: media', async (t) => {
+    const overrides = getOverrides({
+        files: {
+            get: stub().returns('{{ type }}'),
+        },
+    });
+    
+    overrides.Info.path = '/hello.mp3';
+    overrides.Info.name = 'hello.mp3';
+    
+    await _show(null, {}, overrides);
+    
+    t.calledOnce(overrides.modal.open);
+    t.end();
+});
+
+test('cloudcmd: client: view: show: media: error', async (t) => {
+    const error = Error('no template');
+    const alert = stub();
+    
+    const overrides = getOverrides({
+        alert,
+        files: {
+            get: stub(() => {
+                throw error;
+            }),
+        },
+    });
+    
+    overrides.Info.path = '/hello.mp4';
+    
+    await _show(null, {}, overrides);
+    
+    t.calledWith(alert, [error]);
+    t.end();
+});
+
+test('cloudcmd: client: view: listener: ESC', (t) => {
+    const modal = getModal();
+    
+    _listener({
+        keyCode: 27,
+    }, {
+        modal,
+        Key: {
+            ESC: 27,
+        },
+    });
+    
+    t.calledOnce(modal.close);
+    t.end();
+});
+
+const click = (dom, files = []) => {
+    _onOverlayClick({
+        clientX: 0,
+        clientY: 0,
+    }, {
+        dom,
+        Info: {
+            files,
+            filesPassive: [],
+        },
+    });
+};
+
+test('cloudcmd: client: view: overlay click: sets current file', (t) => {
+    const element = {};
+    const setCurrentFile = stub();
+    
+    click({
+        setCurrentFile,
+        getCurrentByPosition: stub().returns(element),
+        isCurrentFile: stub().returns(false),
+    }, [element]);
+    
+    t.calledWith(setCurrentFile, [element]);
+    t.end();
+});
+
+const ignored = [
+    [
+        'no element',
+        null,
+        [],
+        false,
+    ],
+    [
+        'unknown element', {}, [],
+        false,
+    ],
+];
+
+for (const [title, element, files, isCurrent] of ignored) {
+    test(`cloudcmd: client: view: overlay click: ${title}`, (t) => {
+        const setCurrentFile = stub();
+        
+        click({
+            setCurrentFile,
+            getCurrentByPosition: stub().returns(element),
+            isCurrentFile: stub().returns(isCurrent),
+        }, files);
+        
+        t.notCalled(setCurrentFile);
+        t.end();
+    });
+}

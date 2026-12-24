@@ -45,6 +45,10 @@ import {
     V,
     X,
     Z,
+    EQUAL,
+    HYPHEN,
+    INSERT_MAC,
+    P,
 } from './key.js';
 import {
     Key,
@@ -725,5 +729,108 @@ test('cloudcmd: key: Meta+Shift+Dot: toggle dot files', async (t) => {
     }];
     
     t.calledWith(write, args);
+    t.end();
+});
+
+test('cloudcmd: key: bind', (t) => {
+    const addKey = stub();
+    
+    Key.bind({
+        addKey,
+    });
+    
+    t.calledWith(addKey, [_listener, true]);
+    t.end();
+});
+
+const symbols = [
+    ['dot', DOT, false],
+    ['hyphen', HYPHEN, false],
+    ['shift+hyphen', HYPHEN, true],
+    ['equal', EQUAL, false],
+    ['shift+equal', EQUAL, true],
+];
+
+for (const [title, keyCode, shift] of symbols) {
+    test(`cloudcmd: key: symbol: ${title}: does not switch key`, async (t) => {
+        const {DOM} = globalThis;
+        
+        globalThis.DOM = {
+            ...getDOM(),
+            CurrentInfo: {
+                files: [],
+            },
+            getFilenames: stub().returns([]),
+        };
+        
+        const switchKey = stub();
+        
+        Key.setBind();
+        
+        await _listener({
+            keyCode,
+            shift,
+            key: 'x',
+            altKey: false,
+        }, {
+            switchKey,
+            config: stub(),
+            _config: stub(),
+        });
+        
+        globalThis.DOM = DOM;
+        
+        t.notCalled(switchKey);
+        t.end();
+    });
+}
+
+test('cloudcmd: key: Insert Mac: moves cursor to next file', async (t) => {
+    const setCurrentFile = stub();
+    const next = {};
+    
+    await runKey({
+        keyCode: INSERT_MAC,
+    }, {
+        info: {
+            element: {
+                nextSibling: next,
+            },
+        },
+        dom: {
+            toggleSelectedFile: stub().returns({
+                setCurrentFile,
+            }),
+        },
+    });
+    
+    t.calledWith(setCurrentFile, [next]);
+    t.end();
+});
+
+test('cloudcmd: key: Ctrl+P: copy path', async (t) => {
+    const {DOM, CloudCmd} = globalThis;
+    const writeText = stub().returns(Promise.resolve());
+    
+    globalThis.DOM = {
+        CurrentInfo: {
+            dirPath: '/hello/',
+        },
+    };
+    
+    globalThis.CloudCmd = getCloudCmd();
+    
+    await _switchKey({
+        keyCode: P,
+        ctrlKey: true,
+        preventDefault: stub(),
+    }, {
+        writeText,
+    });
+    
+    globalThis.DOM = DOM;
+    globalThis.CloudCmd = CloudCmd;
+    
+    t.calledWith(writeText, ['/hello/']);
     t.end();
 });

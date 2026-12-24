@@ -234,3 +234,46 @@ test('cloudcmd: user menu: wrong prefix', async (t) => {
     t.equal(status, 404);
     t.end();
 });
+
+test('cloudcmd: user menu: find error', async (t) => {
+    const options = {
+        menuName: '.cloudcmd.menu.js',
+        config: stub().returns(''),
+        findUp: failWith('access denied', 'EACCES'),
+    };
+    
+    const {request} = serveOnce(userMenu);
+    
+    const {body} = await request.get(`/api/v1/user-menu?dir=${__dirname}`, {
+        options,
+    });
+    
+    t.equal(body, 'access denied');
+    t.end();
+});
+
+test('cloudcmd: user menu: no menu file: default', async (t) => {
+    const readFile = stub((name) => {
+        if (name.endsWith('static/user-menu.js'))
+            return 'export default {}';
+        
+        throw Object.assign(Error('no file'), {
+            code: 'ENOENT',
+        });
+    });
+    
+    const options = {
+        menuName: '.cloudcmd.menu.js',
+        config: stub().returns(''),
+        readFile,
+    };
+    
+    const {request} = serveOnce(userMenu);
+    
+    const {body} = await request.get(`/api/v1/user-menu?dir=${__dirname}`, {
+        options,
+    });
+    
+    t.match(body, 'module.exports');
+    t.end();
+});

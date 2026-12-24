@@ -881,3 +881,131 @@ test('cloudcmd: client: dom: updateCurrentInfo', (t) => {
     t.equal(CurrentInfo.ext, '.txt');
     t.end();
 });
+
+test('cloudcmd: client: dom: loadRemote', (t) => {
+    const result = DOM.loadRemote('hello', {
+        name: 'Array',
+    }, stub());
+    
+    t.equal(result, DOM);
+    t.end();
+});
+
+test('cloudcmd: client: dom: loadCurrentSize', async (t) => {
+    const setCurrentSize = stub();
+    const current = {};
+    
+    initDOM({
+        setCurrentSize,
+        getCurrentPath: stub().returns('/hello'),
+    });
+    
+    const {name} = globalThis;
+    
+    globalThis.name = '';
+    
+    await DOM.loadCurrentSize(current, {
+        read: stub().returns([null, '1kb']),
+        images: {
+            show: {
+                load: stub(),
+            },
+            hide: stub(),
+        },
+    });
+    
+    globalThis.name = name;
+    
+    t.calledWith(setCurrentSize, ['1kb', current]);
+    t.end();
+});
+
+test('cloudcmd: client: dom: getCurrentData: read error', async (t) => {
+    const error = Error('not found');
+    
+    initDOM({
+        getCurrentPath: stub().returns('/hello'),
+        isCurrentIsDir: stub().returns(false),
+        checkStorageHash: stub().returns(['new', 'old']),
+    });
+    
+    const result = await DOM.getCurrentData({}, {
+        read: stub().returns([error]),
+    });
+    
+    const expected = [error, null];
+    
+    t.deepEqual(result, expected);
+    t.end();
+});
+
+const selections = [
+    ['expandSelection', 'expand'],
+    ['shrinkSelection', 'shrink'],
+];
+
+for (const [name, msg] of selections) {
+    test(`cloudcmd: client: dom: ${name}`, async (t) => {
+        const select = stub();
+        const files = [];
+        
+        initDOM({}, {
+            info: {
+                files,
+            },
+        });
+        
+        await DOM[name]({
+            select,
+        });
+        
+        t.calledWith(select, [msg, files]);
+        t.end();
+    });
+}
+
+test('cloudcmd: client: dom: changePanel: restores file', (t) => {
+    const setCurrentFile = stub();
+    const current = {
+        parentElement: {
+            parentElement: {},
+        },
+    };
+    
+    const panel = {
+        getAttribute: stub().returns('js-left'),
+    };
+    
+    const panelPassive = {
+        getAttribute: stub().returns('js-right'),
+    };
+    
+    let active = panel;
+    let passive = panelPassive;
+    
+    initDOM({
+        setCurrentFile,
+        getPanel: (options) => options ? passive : active,
+        getCurrentName: stub().returns('hello'),
+        getCurrentByName: stub().returns(current),
+        getFiles: stub().returns([]),
+    }, {
+        cloudcmd: {
+            emit: stub(),
+        },
+    });
+    
+    DOM.changePanel();
+    active = panelPassive;
+    passive = panel;
+    DOM.changePanel();
+    
+    const args = [
+        current, {
+            history: true,
+        },
+    ];
+    
+    t.calledWith(setCurrentFile, args);
+    t.end();
+});

@@ -93,3 +93,33 @@ test('cloudcmd: bin: cli: env: CLOUDCMD_ENGINE=putout', (t) => {
     t.match(stdout, /engine\s+\| putout/);
     t.end();
 });
+
+test('cloudcmd: bin: cli: --password', (t) => {
+    const stdout = readConfig(['--password', 'hello']);
+    
+    t.match(stdout, /password\s+\| \w{20}/);
+    t.end();
+});
+
+test('cloudcmd: bin: cli: --root: --log', (t) => {
+    const stdout = readConfig(['--root', tmpdir(), '--log']);
+    
+    t.match(stdout, `root: ${tmpdir()}`);
+    t.end();
+});
+
+const wrongArgs = [
+    ['--port', 'hello'],
+    ['--hello'],
+];
+
+for (const args of wrongArgs) {
+    test(`cloudcmd: bin: cli: ${args.join(' ')}: exit`, (t) => {
+        const {status} = spawnSync(cliPath, [...args, '--no-server'], {
+            encoding: 'utf8',
+        });
+        
+        t.notEqual(status, 0);
+        t.end();
+    });
+}
