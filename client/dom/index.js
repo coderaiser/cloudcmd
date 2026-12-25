@@ -356,6 +356,7 @@ export async function expandSelection(overrides = {}) {
     const {
         select = selectByPattern,
     } = overrides;
+    
     const msg = 'expand';
     const {files} = CurrentInfo;
     
@@ -369,6 +370,7 @@ export async function shrinkSelection(overrides = {}) {
     const {
         select = selectByPattern,
     } = overrides;
+    
     const msg = 'shrink';
     const {files} = CurrentInfo;
     

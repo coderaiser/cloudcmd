@@ -472,8 +472,7 @@ test('cloudcmd: client: dom: swapPanels', async (t) => {
     }, {
         info: {
             element,
-            files: [{},
-                element],
+            files: [{}, element],
         },
         cloudcmd: {
             changeDir: stub(() => {
@@ -785,8 +784,7 @@ test('cloudcmd: client: dom: loadSocket', (t) => {
     
     const args = ['socket', {
         name: 'io',
-    },
-    callback];
+    }, callback];
     
     t.calledWith(loadRemote, args);
     t.end();

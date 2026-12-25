@@ -91,13 +91,13 @@ const requests = [
     ],
     [
         'pack',
-        [{ }],
+        [{}],
         'PUT',
         '/pack',
     ],
     [
         'extract',
-        [{ }],
+        [{}],
         'PUT',
         '/extract',
     ],
@@ -125,7 +125,7 @@ const requests = [
     ],
     [
         'Config.write',
-        [{ }],
+        [{}],
         'PATCH',
         '/config',
     ],

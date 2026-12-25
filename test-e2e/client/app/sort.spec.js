@@ -74,33 +74,13 @@ test.describe('sort by time', () => {
         await writeFile(early, 'early\n');
         await utimes(
             late,
-            new Date(2020,
-                0,
-                1,
-                18,
-                0,
-                0),
-            new Date(2020,
-                0,
-                1,
-                18,
-                0,
-                0),
+            new Date(2020, 0, 1, 18, 0, 0),
+            new Date(2020, 0, 1, 18, 0, 0),
         );
         await utimes(
             early,
-            new Date(2020,
-                0,
-                1,
-                8,
-                0,
-                0),
-            new Date(2020,
-                0,
-                1,
-                8,
-                0,
-                0),
+            new Date(2020, 0, 1, 8, 0, 0),
+            new Date(2020, 0, 1, 8, 0, 0),
         );
         
         await open(page);

@@ -736,9 +736,21 @@ test('cloudcmd: rest: put: rename', async (t) => {
 });
 
 const failures = [
-    ['copy', {from: '/fixture', to: '/fixture', names: ['not-found', 'not-found-too']}],
-    ['move', {from: '/fixture', to: '/fixture/a.txt', names: ['not-found', 'not-found-too']}],
-    ['pack', {from: '/fixture', to: '/fixture/not-found/a.zip', names: ['not-found']}],
+    ['copy', {
+        from: '/fixture',
+        to: '/fixture',
+        names: ['not-found', 'not-found-too'],
+    }],
+    ['move', {
+        from: '/fixture',
+        to: '/fixture/a.txt',
+        names: ['not-found', 'not-found-too'],
+    }],
+    ['pack', {
+        from: '/fixture',
+        to: '/fixture/not-found/a.zip',
+        names: ['not-found'],
+    }],
 ];
 
 for (const [name, body] of failures) {
