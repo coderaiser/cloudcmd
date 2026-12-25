@@ -25,6 +25,8 @@ jobs:
         run: bun i redrun -g --no-save
       - name: NPM Install
         run: bun i --no-save
+      - name: Lint AI
+        uses: coderaiser/ningen@v1
       - name: Lint
         run: redrun lint
       - name: Build
