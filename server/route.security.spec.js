@@ -69,3 +69,45 @@ test('cloudcmd: route: security: plain text file is not forced to download', asy
     t.notOk(headers.get('content-disposition'), 'should not force download of harmless text files');
     t.end();
 });
+
+test('cloudcmd: route: security: shtml file is forced to download', async (t) => {
+    const {headers} = await request.get('/fs/evil.shtml', requestOptions);
+    
+    t.match(headers.get('content-disposition'), 'attachment', 'should force download of shtml files served from fs');
+    t.end();
+});
+
+test('cloudcmd: route: security: xsl file is forced to download', async (t) => {
+    const {headers} = await request.get('/fs/evil.xsl', requestOptions);
+    
+    t.match(headers.get('content-disposition'), 'attachment', 'should force download of xsl files served from fs');
+    t.end();
+});
+
+test('cloudcmd: route: security: xsd file is forced to download', async (t) => {
+    const {headers} = await request.get('/fs/evil.xsd', requestOptions);
+    
+    t.match(headers.get('content-disposition'), 'attachment', 'should force download of xsd files served from fs');
+    t.end();
+});
+
+test('cloudcmd: route: security: rng file is forced to download', async (t) => {
+    const {headers} = await request.get('/fs/evil.rng', requestOptions);
+    
+    t.match(headers.get('content-disposition'), 'attachment', 'should force download of rng files served from fs');
+    t.end();
+});
+
+test('cloudcmd: route: security: file is sandboxed', async (t) => {
+    const {headers} = await request.get('/fs/a.txt', requestOptions);
+    
+    t.equal(headers.get('content-security-policy'), 'sandbox', 'should not run scripts in cloudcmd origin');
+    t.end();
+});
+
+test('cloudcmd: route: security: pdf file is not sandboxed', async (t) => {
+    const {headers} = await request.get('/fs/a.pdf', requestOptions);
+    
+    t.notOk(headers.get('content-security-policy'), 'should keep built-in pdf viewer working');
+    t.end();
+});

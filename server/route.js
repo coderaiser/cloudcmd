@@ -19,20 +19,11 @@ import {render} from './markup/render.js';
 const {stringify} = JSON;
 const {FS} = CloudFunc;
 
-const DOWNLOAD_ONLY_EXTENSIONS = new Set([
-    '.html',
-    '.htm',
-    '.xhtml',
-    '.xht',
-    '.svg',
-    '.svgz',
-    '.xml',
-    '.js',
-    '.mjs',
-    '.cjs',
-]);
+const ACTIVE_TYPE = /\/(html|xml)\b|\+xml\b|(java|ecma)script|\/node\b/;
 
-const isDownloadOnly = (ext) => DOWNLOAD_ONLY_EXTENSIONS.has(ext.toLowerCase());
+const isDownloadOnly = (type) => ACTIVE_TYPE.test(type);
+
+const isSandboxed = (type) => type !== 'application/pdf';
 
 const sendIndex = (params, data) => {
     const ponseParams = {
@@ -104,11 +95,16 @@ async function route({config, options, request, response}) {
     const ext = extname(fullPath);
     
     response.setHeader('Content-Length', contentLength);
-    response.setHeader('Content-Type', contentType(ext));
+    const type = contentType(ext);
+    
+    response.setHeader('Content-Type', type);
     response.setHeader('X-Content-Type-Options', 'nosniff');
     
-    if (isDownloadOnly(ext))
+    if (isDownloadOnly(type))
         response.setHeader('Content-Disposition', 'attachment');
+    
+    if (isSandboxed(type))
+        response.setHeader('Content-Security-Policy', 'sandbox');
     
     await pipe([stream, response]);
 }
