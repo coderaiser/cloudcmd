@@ -76,15 +76,22 @@ export const test = base.extend({
     extraFiles: [{}, {
         option: true,
     }],
+    trash: [false, {
+        option: true,
+    }],
     
-    server: async ({flags, extraFiles}, use, testInfo) => {
+    server: async ({flags, extraFiles, trash}, use, testInfo) => {
         await using tmp = await mkdtempDisposable(path.join(tmpdir(), 'cloudcmd-e2e-'));
         const root = path.join(tmp.path, 'root');
         const home = path.join(tmp.path, 'home');
+        const trashPath = path.join(tmp.path, 'trash');
         
         await mkdir(root);
         await mkdir(home);
         await seed(root);
+        
+        if (trash)
+            await mkdir(trashPath, {mode: 0o700});
         
         for (const [name, content] of Object.entries(extraFiles))
             await writeFile(path.join(root, name), content);
@@ -100,11 +107,13 @@ export const test = base.extend({
             '--root',
             root,
             ...flags.includes('--auth') ? [] : ['--no-auth'],
+            ...trash ? ['--trash', '--trash-path', trashPath] : [],
             ...flags,
         ], {
             env: {
                 ...process.env,
                 HOME: home,
+                ...(trash && {IP: '127.0.0.1'}),
             },
             stdio: ['ignore', 'pipe', 'pipe'],
         });

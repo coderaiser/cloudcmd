@@ -192,6 +192,13 @@ export function hide() {
 }
 
 export function show(operation, data) {
+    if (CloudCmd.Trash?.isOpen()) {
+        if (operation === 'copy' && !data)
+            return CloudCmd.Trash.copy();
+        
+        return;
+    }
+    
     if (!Loaded)
         return;
     
@@ -244,7 +251,9 @@ async function promptDelete() {
     if (noFilesCheck())
         return;
     
-    const msgAsk = 'Do you really want to delete the ';
+    const trash = config('trash');
+    const msgAsk = trash ? 'Do you really want to move the ' : 'Do you really want to delete the ';
+    const destination = trash ? ' to Trash?' : '?';
     const msgSel = 'selected ';
     
     const files = DOM.getActiveFiles();
@@ -262,7 +271,7 @@ async function promptDelete() {
         if (n >= 5)
             name += '\n...';
         
-        msg = msgAsk + msgSel + n + ' files/directories?\n' + encode(name);
+        msg = msgAsk + msgSel + n + ' files/directories' + destination + '\n' + encode(name);
     } else {
         const current = DOM.getCurrentFile();
         const isDir = DOM.isCurrentIsDir(current);
@@ -272,7 +281,7 @@ async function promptDelete() {
         
         const name = DOM.getCurrentName(current);
         
-        msg = msgAsk + msgSel + type + name + '?';
+        msg = msgAsk + msgSel + type + encode(name) + destination;
     }
     
     const [cancel] = await Dialog.confirm(msg);
@@ -291,6 +300,7 @@ async function promptDelete() {
 function deleteSilent(files = DOM.getActiveFiles()) {
     const query = '?files';
     const path = Info.dirPath;
+    const {panel, panelPassive} = Info;
     
     if (noFilesCheck())
         return;
@@ -303,7 +313,16 @@ function deleteSilent(files = DOM.getActiveFiles()) {
     const nextCurrentName = getNextCurrentName(currentName, names, removedNames);
     
     deleteFn(path + query, removedNames, async () => {
-        await CloudCmd.refresh();
+        await CloudCmd.refresh({
+            panel,
+            noCurrent: panel !== Info.panel,
+        });
+        
+        if (CloudCmd.Trash?.isOpen(panelPassive))
+            await CloudCmd.Trash.refresh(panelPassive);
+        
+        if (panel !== Info.panel || CloudCmd.Trash?.isOpen(panel))
+            return;
         
         const names = Info.files.map(DOM.getCurrentName);
         const isCurrent = names.includes(currentName);
@@ -320,6 +339,9 @@ function deleteSilent(files = DOM.getActiveFiles()) {
  * @param operation
  */
 async function _processFiles(options, data) {
+    if (!data && CloudCmd.Trash?.isOpen(Info.panelPassive))
+        return Dialog.alert('Close Trash to use the other panel as a destination.');
+    
     let selFiles;
     let files;
     let panel;

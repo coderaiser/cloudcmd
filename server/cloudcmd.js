@@ -5,7 +5,7 @@ import {fullstore} from 'fullstore';
 import currify from 'currify';
 import apart from 'apart';
 import * as ponse from 'ponse';
-import {restafary} from 'restafary';
+import * as restafaryModule from 'restafary';
 import {konsole} from 'console-io';
 import {edward} from 'edward';
 import {dword} from 'dword';
@@ -25,6 +25,9 @@ import prefixer from './prefixer.js';
 import terminal from './terminal.js';
 import {distributeExport} from './distribute/export.js';
 import {createDepStore} from './depstore.js';
+import {createTrash} from './trash/index.js';
+import {trashHttp} from './trash/http.js';
+import {trashOperator} from './trash/operator.js';
 
 const __dirname = import.meta.dirname;
 const {assign} = Object;
@@ -75,21 +78,36 @@ export function cloudcmd(params) {
     config('configDialog', defaultValue(config, 'configDialog', options));
     
     const prefixSocket = prefixer(options.prefixSocket);
+    const trash = config('trash') && initTrash(config);
     
     if (p.socket)
         listen({
             prefixSocket,
             config,
             socket: p.socket,
+            trash,
         });
     
     return cloudcmdMiddle({
         modules,
         config,
+        trash,
     });
 }
 
 const depStore = createDepStore();
+
+function initTrash(config) {
+    if (!restafaryModule.supportsRemoveHook)
+        throw Error('Trash requires a restafary version with the custom remove hook');
+    
+    return createTrash({
+        root: config('root'),
+        trashPath: config('trashPath'),
+        perFilesystem: config('trashPerFilesystem'),
+        publicPath: DIR_ROOT,
+    });
+}
 
 export const createConfigManager = createConfig;
 export {
@@ -130,7 +148,7 @@ export function _initAuth(config, accept, reject, username, password) {
     reject();
 }
 
-function listen({prefixSocket, socket, config}) {
+function listen({prefixSocket, socket, config, trash}) {
     const root = apart(config, 'root');
     const auth = initAuth(config);
     
@@ -172,6 +190,9 @@ function listen({prefixSocket, socket, config}) {
         root,
         auth,
         prefix: `${prefixSocket}/fileop`,
+        ...trash && {
+            remy: trashOperator(trash.remove),
+        },
     });
     
     config('terminal') && terminal(config).listen(socket, {
@@ -189,7 +210,7 @@ function cutPrefix(prefix, req, next) {
     next();
 }
 
-function cloudcmdMiddle({modules, config}) {
+function cloudcmdMiddle({modules, config, trash}) {
     const online = apart(config, 'online');
     const cache = false;
     const diff = apart(config, 'diff');
@@ -247,10 +268,14 @@ function cloudcmdMiddle({modules, config}) {
             root: root(),
         }),
         config.middle,
+        trash && trashHttp(trash),
         modules && modulas(modules),
-        restafary({
+        restafaryModule.restafary({
             prefix: cloudfunc.apiURL + '/fs',
             root,
+            ...trash && {
+                remove: trash.remove,
+            },
         }),
         userMenu({
             menuName: '.cloudcmd.menu.js',
