@@ -132,8 +132,9 @@ test('cloudcmd: auth: too many failures: should not call next', (t) => {
         windowMs: 60_000,
     });
     
-    for (let i = 0; i < 3; i++)
-        attempt(middle, `wrong${i}`);
+    attempt(middle, 'wrong0');
+    attempt(middle, 'wrong1');
+    attempt(middle, 'wrong2');
     
     const {next} = attempt(middle, 'wrong3');
     
@@ -147,8 +148,9 @@ test('cloudcmd: auth: too many failures: right password should not be accepted w
         windowMs: 60_000,
     });
     
-    for (let i = 0; i < 3; i++)
-        attempt(middle, `wrong${i}`);
+    attempt(middle, 'wrong0');
+    attempt(middle, 'wrong1');
+    attempt(middle, 'wrong2');
     
     const {next} = attempt(middle, 'secret');
     
@@ -175,19 +177,35 @@ test('cloudcmd: auth: failures are counted regardless of source address', (t) =>
         windowMs: 60_000,
     });
     
-    for (let i = 0; i < 3; i++) {
-        const req = {
-            originalUrl: '/api/v1/config',
-            url: '/api/v1/config',
-            ip: `10.0.0.${i}`,
-            headers: {
-                'authorization': basicHeader('root', `wrong${i}`),
-                'x-forwarded-for': `10.0.0.${i}`,
-            },
-        };
-        
-        middle(req, createRes(), stub());
-    }
+    middle({
+        originalUrl: '/api/v1/config',
+        url: '/api/v1/config',
+        ip: '10.0.0.0',
+        headers: {
+            'authorization': basicHeader('root', 'wrong0'),
+            'x-forwarded-for': '10.0.0.0',
+        },
+    }, createRes(), stub());
+    
+    middle({
+        originalUrl: '/api/v1/config',
+        url: '/api/v1/config',
+        ip: '10.0.0.1',
+        headers: {
+            'authorization': basicHeader('root', 'wrong1'),
+            'x-forwarded-for': '10.0.0.1',
+        },
+    }, createRes(), stub());
+    
+    middle({
+        originalUrl: '/api/v1/config',
+        url: '/api/v1/config',
+        ip: '10.0.0.2',
+        headers: {
+            'authorization': basicHeader('root', 'wrong2'),
+            'x-forwarded-for': '10.0.0.2',
+        },
+    }, createRes(), stub());
     
     const {res} = attempt(middle, 'wrong');
     
@@ -221,12 +239,35 @@ test('cloudcmd: auth: request without credentials: should not count as failure',
         windowMs: 60_000,
     });
     
-    for (let i = 0; i < 5; i++)
-        middle({
-            originalUrl: '/',
-            url: '/',
-            headers: {},
-        }, createRes(), stub());
+    middle({
+        originalUrl: '/',
+        url: '/',
+        headers: {},
+    }, createRes(), stub());
+    
+    middle({
+        originalUrl: '/',
+        url: '/',
+        headers: {},
+    }, createRes(), stub());
+    
+    middle({
+        originalUrl: '/',
+        url: '/',
+        headers: {},
+    }, createRes(), stub());
+    
+    middle({
+        originalUrl: '/',
+        url: '/',
+        headers: {},
+    }, createRes(), stub());
+    
+    middle({
+        originalUrl: '/',
+        url: '/',
+        headers: {},
+    }, createRes(), stub());
     
     const {next} = attempt(middle, 'secret');
     

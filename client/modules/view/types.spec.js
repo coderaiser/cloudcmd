@@ -54,25 +54,61 @@ test('cloudcmd: client: view: types: detectType: found', async (t) => {
     t.end();
 });
 
-const byExtension = [
-    ['/hello.pdf', 'pdf'],
-    ['/hello.png', 'image'],
-    ['/hello.JPEG', 'image'],
-    ['/hello.mp3', 'media'],
-    ['/hello.mp4', 'media'],
-    ['/hello.html', 'html'],
-    ['/hello.md', 'markdown'],
-    ['/hello.txt', undefined],
-];
+test('cloudcmd: client: view: types: getType: /hello.pdf', async (t) => {
+    const result = await getType('/hello.pdf');
+    
+    t.equal(result, 'pdf');
+    t.end();
+});
 
-for (const [path, type] of byExtension) {
-    test(`cloudcmd: client: view: types: getType: ${path}`, async (t) => {
-        const result = await getType(path);
-        
-        t.equal(result, type);
-        t.end();
-    });
-}
+test('cloudcmd: client: view: types: getType: /hello.png', async (t) => {
+    const result = await getType('/hello.png');
+    
+    t.equal(result, 'image');
+    t.end();
+});
+
+test('cloudcmd: client: view: types: getType: /hello.JPEG', async (t) => {
+    const result = await getType('/hello.JPEG');
+    
+    t.equal(result, 'image');
+    t.end();
+});
+
+test('cloudcmd: client: view: types: getType: /hello.mp3', async (t) => {
+    const result = await getType('/hello.mp3');
+    
+    t.equal(result, 'media');
+    t.end();
+});
+
+test('cloudcmd: client: view: types: getType: /hello.mp4', async (t) => {
+    const result = await getType('/hello.mp4');
+    
+    t.equal(result, 'media');
+    t.end();
+});
+
+test('cloudcmd: client: view: types: getType: /hello.html', async (t) => {
+    const result = await getType('/hello.html');
+    
+    t.equal(result, 'html');
+    t.end();
+});
+
+test('cloudcmd: client: view: types: getType: /hello.md', async (t) => {
+    const result = await getType('/hello.md');
+    
+    t.equal(result, 'markdown');
+    t.end();
+});
+
+test('cloudcmd: client: view: types: getType: /hello.txt', async (t) => {
+    const result = await getType('/hello.txt');
+    
+    t.notOk(result);
+    t.end();
+});
 
 test('cloudcmd: client: view: types: getType: no extension', async (t) => {
     const {fetch} = globalThis;

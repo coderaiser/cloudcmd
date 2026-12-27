@@ -212,258 +212,697 @@ const runKey = async (event, overrides = {}) => {
     return preventDefault;
 };
 
-const operations = [
-    ['Delete', {
+test('cloudcmd: key: Delete: operation', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: DELETE,
-    }, 'delete'],
-    ['Shift+Delete', {
+    }, {
+        cloudcmd: {
+            Operation: {
+                show,
+            },
+        },
+    });
+    
+    t.calledWith(show, ['delete']);
+    t.end();
+});
+
+test('cloudcmd: key: Shift+Delete: operation', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: DELETE,
         shiftKey: true,
-    }, 'delete:silent'],
-    ['F5', {
+    }, {
+        cloudcmd: {
+            Operation: {
+                show,
+            },
+        },
+    });
+    
+    t.calledWith(show, ['delete:silent']);
+    t.end();
+});
+
+test('cloudcmd: key: F5: operation', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F5,
-    }, 'copy'],
-    ['Alt+F5', {
+    }, {
+        cloudcmd: {
+            Operation: {
+                show,
+            },
+        },
+    });
+    
+    t.calledWith(show, ['copy']);
+    t.end();
+});
+
+test('cloudcmd: key: Alt+F5: operation', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F5,
         altKey: true,
-    }, 'pack'],
-    ['F6', {
+    }, {
+        cloudcmd: {
+            Operation: {
+                show,
+            },
+        },
+    });
+    
+    t.calledWith(show, ['pack']);
+    t.end();
+});
+
+test('cloudcmd: key: F6: operation', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F6,
-    }, 'move'],
-    ['F8', {
+    }, {
+        cloudcmd: {
+            Operation: {
+                show,
+            },
+        },
+    });
+    
+    t.calledWith(show, ['move']);
+    t.end();
+});
+
+test('cloudcmd: key: F8: operation', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F8,
-    }, 'delete'],
-    ['Alt+F9', {
+    }, {
+        cloudcmd: {
+            Operation: {
+                show,
+            },
+        },
+    });
+    
+    t.calledWith(show, ['delete']);
+    t.end();
+});
+
+test('cloudcmd: key: Alt+F9: operation', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F9,
         altKey: true,
-    }, 'extract'],
-];
-
-for (const [title, event, operation] of operations) {
-    test(`cloudcmd: key: ${title}: operation`, async (t) => {
-        const show = stub();
-        
-        await runKey(event, {
-            cloudcmd: {
-                Operation: {
-                    show,
-                },
+    }, {
+        cloudcmd: {
+            Operation: {
+                show,
             },
-        });
-        
-        t.calledWith(show, [operation]);
-        t.end();
+        },
     });
-}
+    
+    t.calledWith(show, ['extract']);
+    t.end();
+});
 
-const modules = [
-    ['F1', {
+test('cloudcmd: key: F1: show Help', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F1,
-    }, 'Help'],
-    ['F2', {
+    }, {
+        cloudcmd: {
+            Help: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: F2: show UserMenu', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F2,
-    }, 'UserMenu'],
-    ['F3', {
+    }, {
+        cloudcmd: {
+            UserMenu: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: F3: show View', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F3,
-    }, 'View'],
-    ['F4', {
+    }, {
+        cloudcmd: {
+            View: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: F4: show EditFile', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F4,
-    }, 'EditFile'],
-    ['F9', {
+    }, {
+        cloudcmd: {
+            EditFile: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: F9: show Menu', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F9,
-    }, 'Menu'],
-    ['F10', {
+    }, {
+        cloudcmd: {
+            Menu: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: F10: show Config', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F10,
-    }, 'Config'],
-    ['Backtick', {
+    }, {
+        cloudcmd: {
+            Config: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: Backtick: show Konsole', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: TRA,
-    }, 'Konsole'],
-    ['Shift+Backtick', {
+    }, {
+        cloudcmd: {
+            Konsole: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: Shift+Backtick: show Terminal', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: TRA,
         shiftKey: true,
-    }, 'Terminal'],
-    ['BracketClose', {
+    }, {
+        cloudcmd: {
+            Terminal: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: BracketClose: show Konsole', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: BRACKET_CLOSE,
-    }, 'Konsole'],
-    ['Enter', {
+    }, {
+        cloudcmd: {
+            Konsole: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: Enter: show View', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: ENTER,
-    }, 'View'],
-    ['Colon', {
+    }, {
+        cloudcmd: {
+            View: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: Colon: show CommandLine', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: COLON,
-    }, 'CommandLine'],
-    ['Ctrl+M', {
+    }, {
+        cloudcmd: {
+            CommandLine: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: Ctrl+M: show EditNames', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: M,
         ctrlKey: true,
-    }, 'EditNames'],
-];
-
-for (const [title, event, name] of modules) {
-    test(`cloudcmd: key: ${title}: show ${name}`, async (t) => {
-        const show = stub();
-        
-        await runKey(event, {
-            cloudcmd: {
-                [name]: {
-                    show,
-                },
+    }, {
+        cloudcmd: {
+            EditNames: {
+                show,
             },
-        });
-        
-        t.calledOnce(show);
-        t.end();
+        },
     });
-}
+    
+    t.calledOnce(show);
+    t.end();
+});
 
-const vimModules = [
-    ['F4', {
+test('cloudcmd: key: vim: F4: show EditFileVim', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: F4,
-    }, 'EditFileVim'],
-    ['Ctrl+M', {
+    }, {
+        cloudcmd: {
+            config: stub().returns(true),
+            EditFileVim: {
+                show,
+            },
+        },
+    });
+    
+    t.calledOnce(show);
+    t.end();
+});
+
+test('cloudcmd: key: vim: Ctrl+M: show EditNamesVim', async (t) => {
+    const show = stub();
+    
+    await runKey({
         keyCode: M,
         ctrlKey: true,
-    }, 'EditNamesVim'],
-];
-
-for (const [title, event, name] of vimModules) {
-    test(`cloudcmd: key: vim: ${title}: show ${name}`, async (t) => {
-        const show = stub();
-        
-        await runKey(event, {
-            cloudcmd: {
-                config: stub().returns(true),
-                [name]: {
-                    show,
-                },
+    }, {
+        cloudcmd: {
+            config: stub().returns(true),
+            EditNamesVim: {
+                show,
             },
-        });
-        
-        t.calledOnce(show);
-        t.end();
+        },
     });
-}
+    
+    t.calledOnce(show);
+    t.end();
+});
 
-const domCalls = [
-    ['Tab', {
+test('cloudcmd: key: Tab: changePanel', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: TAB,
-    }, 'changePanel'],
-    ['Asterisk', {
+    }, {
+        dom: {
+            changePanel: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Asterisk: toggleAllSelectedFiles', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: ASTERISK,
-    }, 'toggleAllSelectedFiles'],
-    ['Plus', {
+    }, {
+        dom: {
+            toggleAllSelectedFiles: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Plus: expandSelection', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: PLUS,
-    }, 'expandSelection'],
-    ['Minus', {
+    }, {
+        dom: {
+            expandSelection: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Minus: shrinkSelection', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: MINUS,
-    }, 'shrinkSelection'],
-    ['Shift+F6', {
+    }, {
+        dom: {
+            shrinkSelection: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Shift+F6: renameCurrent', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: F6,
         shiftKey: true,
-    }, 'renameCurrent'],
-    ['F7', {
+    }, {
+        dom: {
+            renameCurrent: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: F7: promptNewDir', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: F7,
-    }, 'promptNewDir'],
-    ['Shift+F7', {
+    }, {
+        dom: {
+            promptNewDir: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Shift+F7: promptNewFile', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: F7,
         shiftKey: true,
-    }, 'promptNewFile'],
-    ['Ctrl+U', {
+    }, {
+        dom: {
+            promptNewFile: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Ctrl+U: swapPanels', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: U,
         ctrlKey: true,
-    }, 'swapPanels'],
-    ['Up', {
+    }, {
+        dom: {
+            swapPanels: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Up: setCurrentFile', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: UP,
-    }, 'setCurrentFile'],
-    ['Shift+Up', {
+    }, {
+        dom: {
+            setCurrentFile: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Shift+Up: toggleSelectedFile', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: UP,
         shiftKey: true,
-    }, 'toggleSelectedFile'],
-    ['Down', {
+    }, {
+        dom: {
+            toggleSelectedFile: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Down: setCurrentFile', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: DOWN,
-    }, 'setCurrentFile'],
-    ['Shift+Down', {
+    }, {
+        dom: {
+            setCurrentFile: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Shift+Down: toggleSelectedFile', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: DOWN,
         shiftKey: true,
-    }, 'toggleSelectedFile'],
-    ['Home', {
+    }, {
+        dom: {
+            toggleSelectedFile: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Home: setCurrentFile', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: HOME,
-    }, 'setCurrentFile'],
-    ['End', {
+    }, {
+        dom: {
+            setCurrentFile: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: End: setCurrentFile', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: END,
-    }, 'setCurrentFile'],
-    ['Ctrl+A', {
+    }, {
+        dom: {
+            setCurrentFile: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Ctrl+A: selectAllFiles', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: A,
         ctrlKey: true,
-    }, 'selectAllFiles'],
-    ['Alt+G', {
+    }, {
+        dom: {
+            selectAllFiles: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Alt+G: goToDirectory', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: G,
         altKey: true,
-    }, 'goToDirectory'],
-];
-
-for (const [title, event, name] of domCalls) {
-    test(`cloudcmd: key: ${title}: ${name}`, async (t) => {
-        const fn = stub();
-        
-        await runKey(event, {
-            dom: {
-                [name]: fn,
-            },
-        });
-        
-        t.calledOnce(fn);
-        t.end();
+    }, {
+        dom: {
+            goToDirectory: fn,
+        },
     });
-}
+    
+    t.calledOnce(fn);
+    t.end();
+});
 
-const cloudCmdCalls = [
-    ['Backspace', {
+test('cloudcmd: key: Backspace: goToParentDir', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: BACKSPACE,
-    }, 'goToParentDir'],
-    ['Ctrl+Shift+L', {
+    }, {
+        cloudcmd: {
+            goToParentDir: fn,
+        },
+    });
+    
+    t.calledOnce(fn);
+    t.end();
+});
+
+test('cloudcmd: key: Ctrl+Shift+L: logOut', async (t) => {
+    const fn = stub();
+    
+    await runKey({
         keyCode: L,
         ctrlKey: true,
         shiftKey: true,
-    }, 'logOut'],
-];
-
-for (const [title, event, name] of cloudCmdCalls) {
-    test(`cloudcmd: key: ${title}: ${name}`, async (t) => {
-        const fn = stub();
-        
-        await runKey(event, {
-            cloudcmd: {
-                [name]: fn,
-            },
-        });
-        
-        t.calledOnce(fn);
-        t.end();
+    }, {
+        cloudcmd: {
+            logOut: fn,
+        },
     });
-}
+    
+    t.calledOnce(fn);
+    t.end();
+});
 
-const sorting = [
-    ['F3', F3, 'name'],
-    ['F5', F5, 'date'],
-    ['F6', F6, 'size'],
-];
-
-for (const [title, keyCode, order] of sorting) {
-    test(`cloudcmd: key: Ctrl+${title}: sort by ${order}`, async (t) => {
-        const sortPanel = stub();
-        
-        await runKey({
-            keyCode,
-            ctrlKey: true,
-        }, {
-            cloudcmd: {
-                sortPanel,
-            },
-        });
-        
-        t.calledWith(sortPanel, [order]);
-        t.end();
+test('cloudcmd: key: Ctrl+F3: sort by name', async (t) => {
+    const sortPanel = stub();
+    
+    await runKey({
+        keyCode: F3,
+        ctrlKey: true,
+    }, {
+        cloudcmd: {
+            sortPanel,
+        },
     });
-}
+    
+    t.calledWith(sortPanel, ['name']);
+    t.end();
+});
+
+test('cloudcmd: key: Ctrl+F5: sort by date', async (t) => {
+    const sortPanel = stub();
+    
+    await runKey({
+        keyCode: F5,
+        ctrlKey: true,
+    }, {
+        cloudcmd: {
+            sortPanel,
+        },
+    });
+    
+    t.calledWith(sortPanel, ['date']);
+    t.end();
+});
+
+test('cloudcmd: key: Ctrl+F6: sort by size', async (t) => {
+    const sortPanel = stub();
+    
+    await runKey({
+        keyCode: F6,
+        ctrlKey: true,
+    }, {
+        cloudcmd: {
+            sortPanel,
+        },
+    });
+    
+    t.calledWith(sortPanel, ['size']);
+    t.end();
+});
 
 test('cloudcmd: key: F3: directory: changeDir', async (t) => {
     const changeDir = stub();
@@ -581,91 +1020,149 @@ test('cloudcmd: key: Space: file: does not load size', async (t) => {
     t.end();
 });
 
-const sides = [
-    ['Left', LEFT, 'js-right'],
-    ['Right', RIGHT, 'js-left'],
-];
-
-for (const [title, keyCode, dataName] of sides) {
-    test(`cloudcmd: key: Alt+${title}: duplicatePanel`, async (t) => {
-        const duplicatePanel = stub();
-        
-        await runKey({
-            keyCode,
-            altKey: true,
-        }, {
-            info: {
-                panel: {
-                    getAttribute: stub().returns(dataName),
-                },
+test('cloudcmd: key: Alt+Left: duplicatePanel', async (t) => {
+    const duplicatePanel = stub();
+    
+    await runKey({
+        keyCode: LEFT,
+        altKey: true,
+    }, {
+        info: {
+            panel: {
+                getAttribute: stub().returns('js-right'),
             },
-            dom: {
-                duplicatePanel,
-            },
-        });
-        
-        t.calledOnce(duplicatePanel);
-        t.end();
+        },
+        dom: {
+            duplicatePanel,
+        },
     });
     
-    test(`cloudcmd: key: ${title}: without Alt`, async (t) => {
-        const preventDefault = await runKey({
-            keyCode,
-        });
-        
-        t.notCalled(preventDefault);
-        t.end();
+    t.calledOnce(duplicatePanel);
+    t.end();
+});
+
+test('cloudcmd: key: Left: without Alt', async (t) => {
+    const preventDefault = await runKey({
+        keyCode: LEFT,
     });
-}
+    
+    t.notCalled(preventDefault);
+    t.end();
+});
 
-const pages = [
-    ['PageDown', PAGE_DOWN, 'nextSibling'],
-    ['PageUp', PAGE_UP, 'previousSibling'],
-];
-
-for (const [title, keyCode, sibling] of pages) {
-    test(`cloudcmd: key: ${title}: moves to the edge`, async (t) => {
-        const last = {};
-        const element = {
-            [sibling]: last,
-        };
-        
-        const setCurrentFile = stub();
-        
-        await runKey({
-            keyCode,
-        }, {
-            info: {
-                element,
+test('cloudcmd: key: Alt+Right: duplicatePanel', async (t) => {
+    const duplicatePanel = stub();
+    
+    await runKey({
+        keyCode: RIGHT,
+        altKey: true,
+    }, {
+        info: {
+            panel: {
+                getAttribute: stub().returns('js-left'),
             },
-            dom: {
-                setCurrentFile,
-                scrollByPages: stub(),
-            },
-        });
-        
-        t.calledWith(setCurrentFile, [last]);
-        t.end();
+        },
+        dom: {
+            duplicatePanel,
+        },
     });
-}
+    
+    t.calledOnce(duplicatePanel);
+    t.end();
+});
 
-const buffer = [
-    ['C', C, 'copy'],
-    ['X', X, 'cut'],
-    ['V', V, 'paste'],
-    ['Z', Z, 'clear'],
-];
-
-for (const [title, keyCode, name] of buffer) {
-    test(`cloudcmd: key: ${title}: without Ctrl: no buffer ${name}`, async (t) => {
-        const preventDefault = await runKey({
-            keyCode,
-        });
-        
-        t.notCalled(preventDefault);
-        t.end();
+test('cloudcmd: key: Right: without Alt', async (t) => {
+    const preventDefault = await runKey({
+        keyCode: RIGHT,
     });
-}
+    
+    t.notCalled(preventDefault);
+    t.end();
+});
+
+test('cloudcmd: key: PageDown: moves to the edge', async (t) => {
+    const last = {};
+    const element = {
+        nextSibling: last,
+    };
+    
+    const setCurrentFile = stub();
+    
+    await runKey({
+        keyCode: PAGE_DOWN,
+    }, {
+        info: {
+            element,
+        },
+        dom: {
+            setCurrentFile,
+            scrollByPages: stub(),
+        },
+    });
+    
+    t.calledWith(setCurrentFile, [last]);
+    t.end();
+});
+
+test('cloudcmd: key: PageUp: moves to the edge', async (t) => {
+    const last = {};
+    const element = {
+        previousSibling: last,
+    };
+    
+    const setCurrentFile = stub();
+    
+    await runKey({
+        keyCode: PAGE_UP,
+    }, {
+        info: {
+            element,
+        },
+        dom: {
+            setCurrentFile,
+            scrollByPages: stub(),
+        },
+    });
+    
+    t.calledWith(setCurrentFile, [last]);
+    t.end();
+});
+
+test('cloudcmd: key: C: without Ctrl: no buffer copy', async (t) => {
+    const preventDefault = await runKey({
+        keyCode: C,
+    });
+    
+    t.notCalled(preventDefault);
+    t.end();
+});
+
+test('cloudcmd: key: X: without Ctrl: no buffer cut', async (t) => {
+    const preventDefault = await runKey({
+        keyCode: X,
+    });
+    
+    t.notCalled(preventDefault);
+    t.end();
+});
+
+test('cloudcmd: key: V: without Ctrl: no buffer paste', async (t) => {
+    const preventDefault = await runKey({
+        keyCode: V,
+    });
+    
+    t.notCalled(preventDefault);
+    t.end();
+});
+
+test('cloudcmd: key: Z: without Ctrl: no buffer clear', async (t) => {
+    const preventDefault = await runKey({
+        keyCode: Z,
+    });
+    
+    t.notCalled(preventDefault);
+    t.end();
+});
 
 test('cloudcmd: key: Ctrl+R: refresh', async (t) => {
     const refresh = stub();
@@ -743,47 +1240,165 @@ test('cloudcmd: key: bind', (t) => {
     t.end();
 });
 
-const symbols = [
-    ['dot', DOT, false],
-    ['hyphen', HYPHEN, false],
-    ['shift+hyphen', HYPHEN, true],
-    ['equal', EQUAL, false],
-    ['shift+equal', EQUAL, true],
-];
-
-for (const [title, keyCode, shift] of symbols) {
-    test(`cloudcmd: key: symbol: ${title}: does not switch key`, async (t) => {
-        const {DOM} = globalThis;
-        
-        globalThis.DOM = {
-            ...getDOM(),
-            CurrentInfo: {
-                files: [],
-            },
-            getFilenames: stub().returns([]),
-        };
-        
-        const switchKey = stub();
-        
-        Key.setBind();
-        
-        await _listener({
-            keyCode,
-            shift,
-            key: 'x',
-            altKey: false,
-        }, {
-            switchKey,
-            config: stub(),
-            _config: stub(),
-        });
-        
-        globalThis.DOM = DOM;
-        
-        t.notCalled(switchKey);
-        t.end();
+test('cloudcmd: key: symbol: dot: does not switch key', async (t) => {
+    const {DOM} = globalThis;
+    
+    globalThis.DOM = {
+        ...getDOM(),
+        CurrentInfo: {
+            files: [],
+        },
+        getFilenames: stub().returns([]),
+    };
+    
+    const switchKey = stub();
+    
+    Key.setBind();
+    
+    await _listener({
+        keyCode: DOT,
+        shift: false,
+        key: 'x',
+        altKey: false,
+    }, {
+        switchKey,
+        config: stub(),
+        _config: stub(),
     });
-}
+    
+    globalThis.DOM = DOM;
+    
+    t.notCalled(switchKey);
+    t.end();
+});
+
+test('cloudcmd: key: symbol: hyphen: does not switch key', async (t) => {
+    const {DOM} = globalThis;
+    
+    globalThis.DOM = {
+        ...getDOM(),
+        CurrentInfo: {
+            files: [],
+        },
+        getFilenames: stub().returns([]),
+    };
+    
+    const switchKey = stub();
+    
+    Key.setBind();
+    
+    await _listener({
+        keyCode: HYPHEN,
+        shift: false,
+        key: 'x',
+        altKey: false,
+    }, {
+        switchKey,
+        config: stub(),
+        _config: stub(),
+    });
+    
+    globalThis.DOM = DOM;
+    
+    t.notCalled(switchKey);
+    t.end();
+});
+
+test('cloudcmd: key: symbol: shift+hyphen: does not switch key', async (t) => {
+    const {DOM} = globalThis;
+    
+    globalThis.DOM = {
+        ...getDOM(),
+        CurrentInfo: {
+            files: [],
+        },
+        getFilenames: stub().returns([]),
+    };
+    
+    const switchKey = stub();
+    
+    Key.setBind();
+    
+    await _listener({
+        keyCode: HYPHEN,
+        shift: true,
+        key: 'x',
+        altKey: false,
+    }, {
+        switchKey,
+        config: stub(),
+        _config: stub(),
+    });
+    
+    globalThis.DOM = DOM;
+    
+    t.notCalled(switchKey);
+    t.end();
+});
+
+test('cloudcmd: key: symbol: equal: does not switch key', async (t) => {
+    const {DOM} = globalThis;
+    
+    globalThis.DOM = {
+        ...getDOM(),
+        CurrentInfo: {
+            files: [],
+        },
+        getFilenames: stub().returns([]),
+    };
+    
+    const switchKey = stub();
+    
+    Key.setBind();
+    
+    await _listener({
+        keyCode: EQUAL,
+        shift: false,
+        key: 'x',
+        altKey: false,
+    }, {
+        switchKey,
+        config: stub(),
+        _config: stub(),
+    });
+    
+    globalThis.DOM = DOM;
+    
+    t.notCalled(switchKey);
+    t.end();
+});
+
+test('cloudcmd: key: symbol: shift+equal: does not switch key', async (t) => {
+    const {DOM} = globalThis;
+    
+    globalThis.DOM = {
+        ...getDOM(),
+        CurrentInfo: {
+            files: [],
+        },
+        getFilenames: stub().returns([]),
+    };
+    
+    const switchKey = stub();
+    
+    Key.setBind();
+    
+    await _listener({
+        keyCode: EQUAL,
+        shift: true,
+        key: 'x',
+        altKey: false,
+    }, {
+        switchKey,
+        config: stub(),
+        _config: stub(),
+    });
+    
+    globalThis.DOM = DOM;
+    
+    t.notCalled(switchKey);
+    t.end();
+});
 
 test('cloudcmd: key: Insert Mac: moves cursor to next file', async (t) => {
     const setCurrentFile = stub();

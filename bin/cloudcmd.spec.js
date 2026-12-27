@@ -111,21 +111,23 @@ test('cloudcmd: bin: cli: --root: --log', (t) => {
     t.end();
 });
 
-const wrongArgs = [
-    ['--port', 'hello'],
-    ['--hello'],
-];
-
-for (const args of wrongArgs) {
-    test(`cloudcmd: bin: cli: ${args.join(' ')}: exit`, (t) => {
-        const {status} = spawnSync(cliPath, [...args, '--no-server'], {
-            encoding: 'utf8',
-        });
-        
-        t.notEqual(status, 0);
-        t.end();
+test('cloudcmd: bin: cli: --port hello: exit', (t) => {
+    const {status} = spawnSync(cliPath, ['--port', 'hello', '--no-server'], {
+        encoding: 'utf8',
     });
-}
+    
+    t.notEqual(status, 0);
+    t.end();
+});
+
+test('cloudcmd: bin: cli: --hello: exit', (t) => {
+    const {status} = spawnSync(cliPath, ['--hello', '--no-server'], {
+        encoding: 'utf8',
+    });
+    
+    t.notEqual(status, 0);
+    t.end();
+});
 
 test('cloudcmd: bin: cli: --config', (t) => {
     using dir = mkdtempDisposableSync(join(tmpdir(), 'cloudcmd-config-'));

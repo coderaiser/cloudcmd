@@ -236,37 +236,157 @@ test('rest: getPacker: pack tar', (t) => {
     t.end();
 });
 
-const unsafeNames = [
-    '../outside/secret.txt',
-    '..',
-    '.',
-    '',
-    'a/b',
-    'a\\b',
-    '/etc/passwd',
-    'a\0b',
-];
+test('rest: onPUT: move: should reject unsafe name "../outside/secret.txt"', async (t) => {
+    const moveFiles = stub();
+    const callback = stub();
+    
+    await _onPUT({
+        name: '/move',
+        body: JSON.stringify({
+            from: '/source/nested',
+            to: '/',
+            names: ['../outside/secret.txt'],
+        }),
+        config: () => '/root',
+        moveFiles,
+    }, callback);
+    
+    t.notCalled(moveFiles, 'should not move files');
+    t.end();
+});
 
-for (const unsafe of unsafeNames) {
-    test(`rest: onPUT: move: should reject unsafe name ${JSON.stringify(unsafe)}`, async (t) => {
-        const moveFiles = stub();
-        const callback = stub();
-        
-        await _onPUT({
-            name: '/move',
-            body: JSON.stringify({
-                from: '/source/nested',
-                to: '/',
-                names: [unsafe],
-            }),
-            config: () => '/root',
-            moveFiles,
-        }, callback);
-        
-        t.notCalled(moveFiles, 'should not move files');
-        t.end();
-    });
-}
+test('rest: onPUT: move: should reject unsafe name ".."', async (t) => {
+    const moveFiles = stub();
+    const callback = stub();
+    
+    await _onPUT({
+        name: '/move',
+        body: JSON.stringify({
+            from: '/source/nested',
+            to: '/',
+            names: ['..'],
+        }),
+        config: () => '/root',
+        moveFiles,
+    }, callback);
+    
+    t.notCalled(moveFiles, 'should not move files');
+    t.end();
+});
+
+test('rest: onPUT: move: should reject unsafe name "."', async (t) => {
+    const moveFiles = stub();
+    const callback = stub();
+    
+    await _onPUT({
+        name: '/move',
+        body: JSON.stringify({
+            from: '/source/nested',
+            to: '/',
+            names: ['.'],
+        }),
+        config: () => '/root',
+        moveFiles,
+    }, callback);
+    
+    t.notCalled(moveFiles, 'should not move files');
+    t.end();
+});
+
+test('rest: onPUT: move: should reject unsafe name ""', async (t) => {
+    const moveFiles = stub();
+    const callback = stub();
+    
+    await _onPUT({
+        name: '/move',
+        body: JSON.stringify({
+            from: '/source/nested',
+            to: '/',
+            names: [''],
+        }),
+        config: () => '/root',
+        moveFiles,
+    }, callback);
+    
+    t.notCalled(moveFiles, 'should not move files');
+    t.end();
+});
+
+test('rest: onPUT: move: should reject unsafe name "a/b"', async (t) => {
+    const moveFiles = stub();
+    const callback = stub();
+    
+    await _onPUT({
+        name: '/move',
+        body: JSON.stringify({
+            from: '/source/nested',
+            to: '/',
+            names: ['a/b'],
+        }),
+        config: () => '/root',
+        moveFiles,
+    }, callback);
+    
+    t.notCalled(moveFiles, 'should not move files');
+    t.end();
+});
+
+test('rest: onPUT: move: should reject unsafe name "a\\\\b"', async (t) => {
+    const moveFiles = stub();
+    const callback = stub();
+    
+    await _onPUT({
+        name: '/move',
+        body: JSON.stringify({
+            from: '/source/nested',
+            to: '/',
+            names: ['a\\b'],
+        }),
+        config: () => '/root',
+        moveFiles,
+    }, callback);
+    
+    t.notCalled(moveFiles, 'should not move files');
+    t.end();
+});
+
+test('rest: onPUT: move: should reject unsafe name "/etc/passwd"', async (t) => {
+    const moveFiles = stub();
+    const callback = stub();
+    
+    await _onPUT({
+        name: '/move',
+        body: JSON.stringify({
+            from: '/source/nested',
+            to: '/',
+            names: ['/etc/passwd'],
+        }),
+        config: () => '/root',
+        moveFiles,
+    }, callback);
+    
+    t.notCalled(moveFiles, 'should not move files');
+    t.end();
+});
+
+test('rest: onPUT: move: should reject unsafe name "a\\u0000b"', async (t) => {
+    const moveFiles = stub();
+    const callback = stub();
+    
+    await _onPUT({
+        name: '/move',
+        body: JSON.stringify({
+            from: '/source/nested',
+            to: '/',
+            names: ['a\0b'],
+        }),
+        config: () => '/root',
+        moveFiles,
+    }, callback);
+    
+    t.notCalled(moveFiles, 'should not move files');
+    t.end();
+});
 
 test('rest: onPUT: move: should reject non-array names', async (t) => {
     const moveFiles = stub();
@@ -424,101 +544,185 @@ const createDir = async () => {
     return dir;
 };
 
-const emptyFields = [
-    ['/move', {
+test('rest: onPUT: /move: "from" should be filled', async (t) => {
+    const {error} = await put('/move', {
         to: '/',
-    }, '"from" should be filled'],
-    ['/move', {
+    });
+    
+    t.equal(error.message, '"from" should be filled');
+    t.end();
+});
+
+test('rest: onPUT: /move: "to" should be filled', async (t) => {
+    const {error} = await put('/move', {
         from: '/',
-    }, '"to" should be filled'],
-    ['/rename', {
+    });
+    
+    t.equal(error.message, '"to" should be filled');
+    t.end();
+});
+
+test('rest: onPUT: /rename: "from" should be filled', async (t) => {
+    const {error} = await put('/rename', {
         to: '/',
-    }, '"from" should be filled'],
-    ['/rename', {
+    });
+    
+    t.equal(error.message, '"from" should be filled');
+    t.end();
+});
+
+test('rest: onPUT: /rename: "to" should be filled', async (t) => {
+    const {error} = await put('/rename', {
         from: '/',
-    }, '"to" should be filled'],
-];
-
-for (const [name, body, message] of emptyFields) {
-    test(`rest: onPUT: ${name}: ${message}`, async (t) => {
-        const {error} = await put(name, body);
-        
-        t.equal(error.message, message);
-        t.end();
     });
-}
+    
+    t.equal(error.message, '"to" should be filled');
+    t.end();
+});
 
-const bodyErrors = [
-    '/copy',
-    '/pack',
-    '/extract',
-];
+test('rest: onPUT: /copy: no from', async (t) => {
+    const {error} = await put('/copy', {});
+    
+    t.equal(error, '{}');
+    t.end();
+});
 
-for (const name of bodyErrors) {
-    test(`rest: onPUT: ${name}: no from`, async (t) => {
-        const {error} = await put(name, {});
-        
-        t.equal(error, '{}');
-        t.end();
-    });
-}
+test('rest: onPUT: /pack: no from', async (t) => {
+    const {error} = await put('/pack', {});
+    
+    t.equal(error, '{}');
+    t.end();
+});
 
-const beyondRoot = [
-    ['/move', {
+test('rest: onPUT: /extract: no from', async (t) => {
+    const {error} = await put('/extract', {});
+    
+    t.equal(error, '{}');
+    t.end();
+});
+
+test('rest: onPUT: /move: beyond root: /../.. -> /', async (t) => {
+    const {error} = await put('/move', {
         from: '/../..',
         to: '/',
         names: [],
-    }],
-    ['/move', {
+    }, {
+        root: '/tmp/cloudcmd-root',
+    });
+    
+    t.match(error.message, 'beyond root');
+    t.end();
+});
+
+test('rest: onPUT: /move: beyond root: / -> /../..', async (t) => {
+    const {error} = await put('/move', {
         from: '/',
         to: '/../..',
         names: [],
-    }],
-    ['/copy', {
+    }, {
+        root: '/tmp/cloudcmd-root',
+    });
+    
+    t.match(error.message, 'beyond root');
+    t.end();
+});
+
+test('rest: onPUT: /copy: beyond root: /../.. -> /', async (t) => {
+    const {error} = await put('/copy', {
         from: '/../..',
         to: '/',
         names: [],
-    }],
-    ['/copy', {
+    }, {
+        root: '/tmp/cloudcmd-root',
+    });
+    
+    t.match(error.message, 'beyond root');
+    t.end();
+});
+
+test('rest: onPUT: /copy: beyond root: / -> /../..', async (t) => {
+    const {error} = await put('/copy', {
         from: '/',
         to: '/../..',
         names: [],
-    }],
-    ['/rename', {
+    }, {
+        root: '/tmp/cloudcmd-root',
+    });
+    
+    t.match(error.message, 'beyond root');
+    t.end();
+});
+
+test('rest: onPUT: /rename: beyond root: /../.. -> /a', async (t) => {
+    const {error} = await put('/rename', {
         from: '/../..',
         to: '/a',
-    }],
-    ['/rename', {
+    }, {
+        root: '/tmp/cloudcmd-root',
+    });
+    
+    t.match(error.message, 'beyond root');
+    t.end();
+});
+
+test('rest: onPUT: /rename: beyond root: /a -> /../..', async (t) => {
+    const {error} = await put('/rename', {
         from: '/a',
         to: '/../..',
-    }],
-    ['/pack', {
+    }, {
+        root: '/tmp/cloudcmd-root',
+    });
+    
+    t.match(error.message, 'beyond root');
+    t.end();
+});
+
+test('rest: onPUT: /pack: beyond root: /../.. -> /a', async (t) => {
+    const {error} = await put('/pack', {
         from: '/../..',
         to: '/a',
-    }],
-    ['/pack', {
-        from: '/a',
-        to: '/../..',
-    }],
-    ['/extract', {
-        from: '/../..',
-    }],
-    ['/extract', {
-        from: '/a',
-        to: '/../..',
-    }],
-];
-
-for (const [name, body] of beyondRoot) {
-    test(`rest: onPUT: ${name}: beyond root: ${body.from} -> ${body.to}`, async (t) => {
-        const {error} = await put(name, body, {
-            root: '/tmp/cloudcmd-root',
-        });
-        
-        t.match(error.message, 'beyond root');
-        t.end();
+    }, {
+        root: '/tmp/cloudcmd-root',
     });
-}
+    
+    t.match(error.message, 'beyond root');
+    t.end();
+});
+
+test('rest: onPUT: /pack: beyond root: /a -> /../..', async (t) => {
+    const {error} = await put('/pack', {
+        from: '/a',
+        to: '/../..',
+    }, {
+        root: '/tmp/cloudcmd-root',
+    });
+    
+    t.match(error.message, 'beyond root');
+    t.end();
+});
+
+test('rest: onPUT: /extract: beyond root: /../.. -> undefined', async (t) => {
+    const {error} = await put('/extract', {
+        from: '/../..',
+    }, {
+        root: '/tmp/cloudcmd-root',
+    });
+    
+    t.match(error.message, 'beyond root');
+    t.end();
+});
+
+test('rest: onPUT: /extract: beyond root: /a -> /../..', async (t) => {
+    const {error} = await put('/extract', {
+        from: '/a',
+        to: '/../..',
+    }, {
+        root: '/tmp/cloudcmd-root',
+    });
+    
+    t.match(error.message, 'beyond root');
+    t.end();
+});
 
 test('rest: onPUT: unknown command', async (t) => {
     const {error} = await put('/hello', {});
@@ -546,42 +750,65 @@ test('rest: onPUT: copy', async (t) => {
     t.end();
 });
 
-const packers = [
-    ['zip', 'hello.zip'],
-    ['tar', 'hello.tar.gz'],
-];
-
-for (const [packer, archive] of packers) {
-    test(`rest: onPUT: pack and extract: ${packer}`, async (t) => {
-        const dir = await createDir();
-        const to = join(dir, archive);
-        const out = join(dir, 'to');
-        
-        await put('/pack', {
-            from: dir,
-            to,
-            names: ['hello.txt'],
-        }, {
-            packer,
-        });
-        
-        await put('/extract', {
-            from: to,
-            to: out,
-        }, {
-            packer,
-        });
-        
-        const result = await readFile(join(out, 'hello.txt'), 'utf8');
-        
-        await rm(dir, {
-            recursive: true,
-        });
-        
-        t.equal(result, 'hello');
-        t.end();
+test('rest: onPUT: pack and extract: zip', async (t) => {
+    const dir = await createDir();
+    const to = join(dir, 'hello.zip');
+    const out = join(dir, 'to');
+    
+    await put('/pack', {
+        from: dir,
+        to,
+        names: ['hello.txt'],
+    }, {
+        packer: 'zip',
     });
-}
+    
+    await put('/extract', {
+        from: to,
+        to: out,
+    }, {
+        packer: 'zip',
+    });
+    
+    const result = await readFile(join(out, 'hello.txt'), 'utf8');
+    
+    await rm(dir, {
+        recursive: true,
+    });
+    
+    t.equal(result, 'hello');
+    t.end();
+});
+
+test('rest: onPUT: pack and extract: tar', async (t) => {
+    const dir = await createDir();
+    const to = join(dir, 'hello.tar.gz');
+    const out = join(dir, 'to');
+    
+    await put('/pack', {
+        from: dir,
+        to,
+        names: ['hello.txt'],
+    }, {
+        packer: 'tar',
+    });
+    
+    await put('/extract', {
+        from: to,
+        to: out,
+    }, {
+        packer: 'tar',
+    });
+    
+    const result = await readFile(join(out, 'hello.txt'), 'utf8');
+    
+    await rm(dir, {
+        recursive: true,
+    });
+    
+    t.equal(result, 'hello');
+    t.end();
+});
 
 test('cloudcmd: rest: get: info', async (t) => {
     const {status} = await request.get('/api/v1');
@@ -610,31 +837,43 @@ test('cloudcmd: rest: get: markdown', async (t) => {
     t.end();
 });
 
-const archives = [
-    ['zip', 'hello.txt.zip'],
-    ['tar', 'hello.txt.tar.gz'],
-];
-
-for (const [packer, name] of archives) {
-    test(`cloudcmd: rest: get: pack: ${packer}`, async (t) => {
-        const dir = await createDir();
-        const {status} = await request.get(`/api/v1/pack${join(dir, name)}`, {
-            options: {
-                config: {
-                    packer,
-                    root: '/',
-                },
+test('cloudcmd: rest: get: pack: zip', async (t) => {
+    const dir = await createDir();
+    const {status} = await request.get(`/api/v1/pack${join(dir, 'hello.txt.zip')}`, {
+        options: {
+            config: {
+                packer: 'zip',
+                root: '/',
             },
-        });
-        
-        await rm(dir, {
-            recursive: true,
-        });
-        
-        t.equal(status, 200);
-        t.end();
+        },
     });
-}
+    
+    await rm(dir, {
+        recursive: true,
+    });
+    
+    t.equal(status, 200);
+    t.end();
+});
+
+test('cloudcmd: rest: get: pack: tar', async (t) => {
+    const dir = await createDir();
+    const {status} = await request.get(`/api/v1/pack${join(dir, 'hello.txt.tar.gz')}`, {
+        options: {
+            config: {
+                packer: 'tar',
+                root: '/',
+            },
+        },
+    });
+    
+    await rm(dir, {
+        recursive: true,
+    });
+    
+    t.equal(status, 200);
+    t.end();
+});
 
 test('cloudcmd: rest: get: pack: beyond root', async (t) => {
     const {body} = await request.get('/api/v1/pack/..%2F..%2Fetc', {
@@ -649,25 +888,49 @@ test('cloudcmd: rest: get: pack: beyond root', async (t) => {
     t.end();
 });
 
-const invalidNames = [
-    '',
-    '.',
-    '..',
-    'a/b',
-];
-
-for (const unsafe of invalidNames) {
-    test(`rest: onPUT: extract names: "${unsafe}"`, async (t) => {
-        const {error} = await put('/copy', {
-            from: '/a',
-            to: '/b',
-            names: [unsafe],
-        });
-        
-        t.match(error.message, 'without path separators');
-        t.end();
+test('rest: onPUT: extract names: ""', async (t) => {
+    const {error} = await put('/copy', {
+        from: '/a',
+        to: '/b',
+        names: [''],
     });
-}
+    
+    t.match(error.message, 'without path separators');
+    t.end();
+});
+
+test('rest: onPUT: extract names: "."', async (t) => {
+    const {error} = await put('/copy', {
+        from: '/a',
+        to: '/b',
+        names: ['.'],
+    });
+    
+    t.match(error.message, 'without path separators');
+    t.end();
+});
+
+test('rest: onPUT: extract names: ".."', async (t) => {
+    const {error} = await put('/copy', {
+        from: '/a',
+        to: '/b',
+        names: ['..'],
+    });
+    
+    t.match(error.message, 'without path separators');
+    t.end();
+});
+
+test('rest: onPUT: extract names: "a/b"', async (t) => {
+    const {error} = await put('/copy', {
+        from: '/a',
+        to: '/b',
+        names: ['a/b'],
+    });
+    
+    t.match(error.message, 'without path separators');
+    t.end();
+});
 
 test('rest: onPUT: pack: without names', async (t) => {
     const dir = await createDir();
@@ -735,41 +998,71 @@ test('cloudcmd: rest: put: rename', async (t) => {
     t.end();
 });
 
-const failures = [
-    ['copy', {
-        from: '/fixture',
-        to: '/fixture',
-        names: ['not-found', 'not-found-too'],
-    }],
-    ['move', {
-        from: '/fixture',
-        to: '/fixture/a.txt',
-        names: ['not-found', 'not-found-too'],
-    }],
-    ['pack', {
-        from: '/fixture',
-        to: '/fixture/not-found/a.zip',
-        names: ['not-found'],
-    }],
-];
-
-for (const [name, body] of failures) {
-    test(`cloudcmd: rest: ${name}: error: responds once`, async (t) => {
-        const {request} = serveOnce(cloudcmd, {
-            config: {
-                auth: false,
-                packer: 'zip',
-                root: new URL('../../test', import.meta.url).pathname,
-            },
-        });
-        
-        const {status} = await request.put(`/api/v1/${name}`, {
-            body,
-        });
-        
-        await new Promise((resolve) => setTimeout(resolve, 100));
-        
-        t.equal(status, 404);
-        t.end();
+test('cloudcmd: rest: copy: error: responds once', async (t) => {
+    const {request} = serveOnce(cloudcmd, {
+        config: {
+            auth: false,
+            packer: 'zip',
+            root: new URL('../../test', import.meta.url).pathname,
+        },
     });
-}
+    
+    const {status} = await request.put('/api/v1/copy', {
+        body: {
+            from: '/fixture',
+            to: '/fixture',
+            names: ['not-found', 'not-found-too'],
+        },
+    });
+    
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    
+    t.equal(status, 404);
+    t.end();
+});
+
+test('cloudcmd: rest: move: error: responds once', async (t) => {
+    const {request} = serveOnce(cloudcmd, {
+        config: {
+            auth: false,
+            packer: 'zip',
+            root: new URL('../../test', import.meta.url).pathname,
+        },
+    });
+    
+    const {status} = await request.put('/api/v1/move', {
+        body: {
+            from: '/fixture',
+            to: '/fixture/a.txt',
+            names: ['not-found', 'not-found-too'],
+        },
+    });
+    
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    
+    t.equal(status, 404);
+    t.end();
+});
+
+test('cloudcmd: rest: pack: error: responds once', async (t) => {
+    const {request} = serveOnce(cloudcmd, {
+        config: {
+            auth: false,
+            packer: 'zip',
+            root: new URL('../../test', import.meta.url).pathname,
+        },
+    });
+    
+    const {status} = await request.put('/api/v1/pack', {
+        body: {
+            from: '/fixture',
+            to: '/fixture/not-found/a.zip',
+            names: ['not-found'],
+        },
+    });
+    
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    
+    t.equal(status, 404);
+    t.end();
+});

@@ -11,6 +11,9 @@ export const match = {
     'client/dom/index.*': {
         'no-multi-spaces': 'off',
     },
+    'server/cloudcmd.socket.spec.js': {
+        'no-restricted-syntax': 'off',
+    },
     'client/**': {
         'n/no-unsupported-features/node-builtins': 'off',
     },

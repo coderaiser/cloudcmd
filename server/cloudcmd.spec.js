@@ -257,27 +257,30 @@ const {request: requestAuth} = serveOnce(cloudcmd, {
 });
 
 test('cloudcmd: auth: should require authentication before editor and console routes', async (t) => {
-    const urls = [
-        '/edward/edward.js',
-        '/edward/edit.json',
-        '/dword/dword.js',
-        '/deepword/deepword.js',
-        '/console/console.js',
-        '/fileop/fileop.js',
+    const {status: edward} = await requestAuth.get('/edward/edward.js');
+    const {status: editJson} = await requestAuth.get('/edward/edit.json');
+    const {status: dword} = await requestAuth.get('/dword/dword.js');
+    const {status: deepword} = await requestAuth.get('/deepword/deepword.js');
+    const {status: terminal} = await requestAuth.get('/console/console.js');
+    const {status: fileop} = await requestAuth.get('/fileop/fileop.js');
+    
+    const statuses = [
+        edward,
+        editJson,
+        dword,
+        deepword,
+        terminal,
+        fileop,
     ];
     
-    const statuses = [];
-    
-    for (const url of urls) {
-        const {status} = await requestAuth.get(url);
-        statuses.push([url, status]);
-    }
-    
-    const expected = [];
-    
-    for (const url of urls) {
-        expected.push([url, 401]);
-    }
+    const expected = [
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+    ];
     
     t.deepEqual(statuses, expected);
     t.end();

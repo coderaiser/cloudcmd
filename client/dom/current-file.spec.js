@@ -534,28 +534,34 @@ const li = {
     tagName: 'LI',
 };
 
-const children = [
-    ['LI', li],
-    ['SPAN', {
+test('current-file: getCurrentByPosition: LI', (t) => {
+    const result = getByPosition(li);
+    
+    t.equal(result, li);
+    t.end();
+});
+
+test('current-file: getCurrentByPosition: SPAN', (t) => {
+    const result = getByPosition({
         tagName: 'SPAN',
         parentElement: li,
-    }],
-    ['A', {
+    });
+    
+    t.equal(result, li);
+    t.end();
+});
+
+test('current-file: getCurrentByPosition: A', (t) => {
+    const result = getByPosition({
         tagName: 'A',
         parentElement: {
             parentElement: li,
         },
-    }],
-];
-
-for (const [tagName, element] of children) {
-    test(`current-file: getCurrentByPosition: ${tagName}`, (t) => {
-        const result = getByPosition(element);
-        
-        t.equal(result, li);
-        t.end();
     });
-}
+    
+    t.equal(result, li);
+    t.end();
+});
 
 test('current-file: getCurrentByPosition: DIV', (t) => {
     const result = getByPosition({

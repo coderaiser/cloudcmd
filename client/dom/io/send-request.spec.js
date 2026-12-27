@@ -66,16 +66,16 @@ const request = (status) => {
     return promise;
 };
 
-const errors = [
-    [404, 'response text'],
-    [500, 'status text'],
-];
+test('cloudcmd: client: io: sendRequest: 404', async (t) => {
+    const [error] = await tryToCatch(request, 404);
+    
+    t.equal(error.message, 'response text');
+    t.end();
+});
 
-for (const [status, message] of errors) {
-    test(`cloudcmd: client: io: sendRequest: ${status}`, async (t) => {
-        const [error] = await tryToCatch(request, status);
-        
-        t.equal(error.message, message);
-        t.end();
-    });
-}
+test('cloudcmd: client: io: sendRequest: 500', async (t) => {
+    const [error] = await tryToCatch(request, 500);
+    
+    t.equal(error.message, 'status text');
+    t.end();
+});

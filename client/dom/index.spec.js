@@ -79,24 +79,38 @@ const getElement = (textContent) => stub().returns({
     textContent,
 });
 
-const getters = [
-    ['getCurrentDate', '2026.01.01'],
-    ['getCurrentMode', 'rwx'],
-    ['getCurrentOwner', 'root'],
-];
-
-for (const [name, value] of getters) {
-    test(`cloudcmd: client: dom: ${name}`, async (t) => {
-        initDOM({
-            getByDataName: getElement(value),
-        });
-        
-        const result = await DOM[name]({});
-        
-        t.equal(result, value);
-        t.end();
+test('cloudcmd: client: dom: getCurrentDate', async (t) => {
+    initDOM({
+        getByDataName: getElement('2026.01.01'),
     });
-}
+    
+    const result = await DOM.getCurrentDate({});
+    
+    t.equal(result, '2026.01.01');
+    t.end();
+});
+
+test('cloudcmd: client: dom: getCurrentMode', async (t) => {
+    initDOM({
+        getByDataName: getElement('rwx'),
+    });
+    
+    const result = await DOM.getCurrentMode({});
+    
+    t.equal(result, 'rwx');
+    t.end();
+});
+
+test('cloudcmd: client: dom: getCurrentOwner', async (t) => {
+    initDOM({
+        getByDataName: getElement('root'),
+    });
+    
+    const result = await DOM.getCurrentOwner({});
+    
+    t.equal(result, 'root');
+    t.end();
+});
 
 test('cloudcmd: client: dom: getCurrentSize: dir', (t) => {
     initDOM({
@@ -343,27 +357,35 @@ test('cloudcmd: client: dom: getPanel: not found', (t) => {
     t.end();
 });
 
-const toggles = [
-    ['showPanel', 'show'],
-    ['hidePanel', 'hide'],
-];
-
-for (const [name, method] of toggles) {
-    test(`cloudcmd: client: dom: ${name}`, async (t) => {
-        const panel = {};
-        const fn = stub();
-        
-        initDOM({
-            getPanel: stub().returns(panel),
-            [method]: fn,
-        });
-        
-        await DOM[name]();
-        
-        t.calledWith(fn, [panel]);
-        t.end();
+test('cloudcmd: client: dom: showPanel', async (t) => {
+    const panel = {};
+    const fn = stub();
+    
+    initDOM({
+        getPanel: stub().returns(panel),
+        show: fn,
     });
-}
+    
+    await DOM.showPanel();
+    
+    t.calledWith(fn, [panel]);
+    t.end();
+});
+
+test('cloudcmd: client: dom: hidePanel', async (t) => {
+    const panel = {};
+    const fn = stub();
+    
+    initDOM({
+        getPanel: stub().returns(panel),
+        hide: fn,
+    });
+    
+    await DOM.hidePanel();
+    
+    t.calledWith(fn, [panel]);
+    t.end();
+});
 
 test('cloudcmd: client: dom: remove', (t) => {
     const removeChild = stub();
@@ -790,55 +812,91 @@ test('cloudcmd: client: dom: loadSocket', (t) => {
     t.end();
 });
 
-const prompts = [
-    'promptNewDir',
-    'promptNewFile',
-];
-
-for (const name of prompts) {
-    test(`cloudcmd: client: dom: ${name}: cancel`, async (t) => {
-        const prompt = stub().returns([true]);
-        
-        initDOM({
-            Dialog: {
-                prompt,
-            },
-            getCurrentDirPath: stub().returns('/'),
-            getCurrentName: stub().returns('..'),
-        });
-        
-        await DOM[name]();
-        
-        t.calledOnce(prompt);
-        t.end();
+test('cloudcmd: client: dom: promptNewDir: cancel', async (t) => {
+    const prompt = stub().returns([true]);
+    
+    initDOM({
+        Dialog: {
+            prompt,
+        },
+        getCurrentDirPath: stub().returns('/'),
+        getCurrentName: stub().returns('..'),
     });
     
-    test(`cloudcmd: client: dom: ${name}: refresh`, async (t) => {
-        const globals = getGlobals();
-        const refresh = stub();
-        
-        initRequest({
-            Dialog: {
-                prompt: stub().returns([null, 'world']),
-            },
-            getCurrentDirPath: stub().returns('/'),
-            getCurrentName: stub().returns('hello'),
-        });
-        
-        globalThis.CloudCmd.refresh = refresh;
-        
-        await DOM[name]();
-        
-        restoreRequest(globals);
-        
-        const args = [{
-            currentName: 'world',
-        }];
-        
-        t.calledWith(refresh, args);
-        t.end();
+    await DOM.promptNewDir();
+    
+    t.calledOnce(prompt);
+    t.end();
+});
+
+test('cloudcmd: client: dom: promptNewDir: refresh', async (t) => {
+    const globals = getGlobals();
+    const refresh = stub();
+    
+    initRequest({
+        Dialog: {
+            prompt: stub().returns([null, 'world']),
+        },
+        getCurrentDirPath: stub().returns('/'),
+        getCurrentName: stub().returns('hello'),
     });
-}
+    
+    globalThis.CloudCmd.refresh = refresh;
+    
+    await DOM.promptNewDir();
+    
+    restoreRequest(globals);
+    
+    const args = [{
+        currentName: 'world',
+    }];
+    
+    t.calledWith(refresh, args);
+    t.end();
+});
+
+test('cloudcmd: client: dom: promptNewFile: cancel', async (t) => {
+    const prompt = stub().returns([true]);
+    
+    initDOM({
+        Dialog: {
+            prompt,
+        },
+        getCurrentDirPath: stub().returns('/'),
+        getCurrentName: stub().returns('..'),
+    });
+    
+    await DOM.promptNewFile();
+    
+    t.calledOnce(prompt);
+    t.end();
+});
+
+test('cloudcmd: client: dom: promptNewFile: refresh', async (t) => {
+    const globals = getGlobals();
+    const refresh = stub();
+    
+    initRequest({
+        Dialog: {
+            prompt: stub().returns([null, 'world']),
+        },
+        getCurrentDirPath: stub().returns('/'),
+        getCurrentName: stub().returns('hello'),
+    });
+    
+    globalThis.CloudCmd.refresh = refresh;
+    
+    await DOM.promptNewFile();
+    
+    restoreRequest(globals);
+    
+    const args = [{
+        currentName: 'world',
+    }];
+    
+    t.calledWith(refresh, args);
+    t.end();
+});
 
 test('cloudcmd: client: dom: updateCurrentInfo', (t) => {
     const files = {
@@ -932,30 +990,41 @@ test('cloudcmd: client: dom: getCurrentData: read error', async (t) => {
     t.end();
 });
 
-const selections = [
-    ['expandSelection', 'expand'],
-    ['shrinkSelection', 'shrink'],
-];
-
-for (const [name, msg] of selections) {
-    test(`cloudcmd: client: dom: ${name}`, async (t) => {
-        const select = stub();
-        const files = [];
-        
-        initDOM({}, {
-            info: {
-                files,
-            },
-        });
-        
-        await DOM[name]({
-            select,
-        });
-        
-        t.calledWith(select, [msg, files]);
-        t.end();
+test('cloudcmd: client: dom: expandSelection', async (t) => {
+    const select = stub();
+    const files = [];
+    
+    initDOM({}, {
+        info: {
+            files,
+        },
     });
-}
+    
+    await DOM.expandSelection({
+        select,
+    });
+    
+    t.calledWith(select, ['expand', files]);
+    t.end();
+});
+
+test('cloudcmd: client: dom: shrinkSelection', async (t) => {
+    const select = stub();
+    const files = [];
+    
+    initDOM({}, {
+        info: {
+            files,
+        },
+    });
+    
+    await DOM.shrinkSelection({
+        select,
+    });
+    
+    t.calledWith(select, ['shrink', files]);
+    t.end();
+});
 
 test('cloudcmd: client: dom: changePanel: restores file', (t) => {
     const setCurrentFile = stub();
