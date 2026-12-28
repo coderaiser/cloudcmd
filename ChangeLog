@@ -1,3 +1,24 @@
+2026.12.28, v20.0.3
+
+fix:
+- 13a579fb cloudcmd: route: fs: run no scripts from files
+- c889840a cloudcmd: actions: docker: add Lint AI
+- cf184b0e cloudcmd: madrun: test: run test directory
+- f25c742c cloudcmd: test: move: restore moveFiles dependency
+- ce4dcaa3 cloudcmd: test: make test names unique
+- 219e3401 cloudcmd: rest: respond once on file operation error
+- 43e0fdb4 cloudcmd: test: copy: add missing fixture
+- 584134c6 cloudcmd: test: pack: read whole response before server close
+- fe573442 cloudcmd: test: env: delete variable after check
+- 65f41aab cloudcmd: client: dom: loadCurrentSize: check current file name
+- a6a30250 cloudcmd: bin: --config: read default export
+- 49329202 test-e2e: fixtures: seed: copy fixture dir recursively
+- 6ea79433 cloudcmd: menu: download: escape # and ? in file path
+
+feature:
+- 4aace8c4 client: dom: rm unused
+- dcf384f4 docker: io: push.autoSetupRemote: enable
+
 2026.12.15, v20.0.2
 
 fix:
