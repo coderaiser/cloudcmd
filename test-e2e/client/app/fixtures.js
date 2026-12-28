@@ -42,9 +42,8 @@ const waitForServer = async (url, child) => {
         } catch {
             // server is not ready yet
 }
-
-
-                await new Promise((resolve) => setTimeout(resolve, 100));
+        
+        await new Promise((resolve) => setTimeout(resolve, 100));
     }
     
     throw Error(`cloudcmd did not start: ${url}`);
