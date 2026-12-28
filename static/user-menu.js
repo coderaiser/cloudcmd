@@ -159,9 +159,7 @@ const MAP = {
 function runFromCDN(name) {
     return async (...a) => {
         const fnName = MAP[name];
-        const {
-            [fnName]: fn,
-        } = await import(`${CDN_GH}/menu/${name}.js`);
+        const {[fnName]: fn} = await import(`${CDN_GH}/menu/${name}.js`);
         
         await fn(...a);
     };

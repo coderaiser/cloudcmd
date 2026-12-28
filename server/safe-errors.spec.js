@@ -17,6 +17,7 @@ const check = async (t, url) => {
         headers.get('content-type'),
         headers.get('x-content-type-options'),
     ];
+    
     const expected = [
         'text/plain; charset=utf-8',
         'nosniff',

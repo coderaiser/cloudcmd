@@ -1,5 +1,6 @@
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {setTimeout} from 'node:timers/promises';
 import {
     mkdir,
     mkdtemp,
@@ -1015,7 +1016,7 @@ test('cloudcmd: rest: copy: error: responds once', async (t) => {
         },
     });
     
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await setTimeout(100);
     
     t.equal(status, 404);
     t.end();
@@ -1038,7 +1039,7 @@ test('cloudcmd: rest: move: error: responds once', async (t) => {
         },
     });
     
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await setTimeout(100);
     
     t.equal(status, 404);
     t.end();
@@ -1061,7 +1062,7 @@ test('cloudcmd: rest: pack: error: responds once', async (t) => {
         },
     });
     
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await setTimeout(100);
     
     t.equal(status, 404);
     t.end();
