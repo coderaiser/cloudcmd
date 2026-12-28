@@ -1,4 +1,12 @@
 import path from 'node:path';
+import {tmpdir} from 'node:os';
+import {
+    mkdirSync,
+    mkdtempSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync,
+} from 'node:fs';
 import {test} from 'supertape';
 import {serveOnce} from 'serve-once';
 import {cloudcmd} from '#server/cloudcmd';
@@ -110,4 +118,83 @@ test('cloudcmd: route: security: pdf file is not sandboxed', async (t) => {
     
     t.notOk(headers.get('content-security-policy'), 'should keep built-in pdf viewer working');
     t.end();
+});
+
+const createEscape = () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'cloudcmd-escape-'));
+    const served = path.join(dir, 'served');
+    
+    mkdirSync(served);
+    writeFileSync(path.join(dir, 'secret.txt'), 'secret');
+    symlinkSync('../secret.txt', path.join(served, 'escape.txt'));
+    
+    return {
+        served,
+        remove: () => rmSync(dir, {
+            recursive: true,
+        }),
+    };
+};
+
+test('cloudcmd: route: security: /fs/escape.txt: symlink beyond root', async (t) => {
+    const {served, remove} = createEscape();
+    const {status} = await request.get('/fs/escape.txt', {
+        options: {
+            config: {
+                root: served,
+            },
+        },
+        headers: {
+            connection: 'close',
+        },
+    });
+    
+    remove();
+    
+    t.equal(status, 404);
+    t.end();
+}, {
+    timeout: 10_000,
+});
+
+test('cloudcmd: route: security: /api/v1/fs/escape.txt: symlink beyond root', async (t) => {
+    const {served, remove} = createEscape();
+    const {status} = await request.get('/api/v1/fs/escape.txt', {
+        options: {
+            config: {
+                root: served,
+            },
+        },
+        headers: {
+            connection: 'close',
+        },
+    });
+    
+    remove();
+    
+    t.equal(status, 404);
+    t.end();
+}, {
+    timeout: 10_000,
+});
+
+test('cloudcmd: route: security: /edward/api/v1/fs/escape.txt: symlink beyond root', async (t) => {
+    const {served, remove} = createEscape();
+    const {status} = await request.get('/edward/api/v1/fs/escape.txt', {
+        options: {
+            config: {
+                root: served,
+            },
+        },
+        headers: {
+            connection: 'close',
+        },
+    });
+    
+    remove();
+    
+    t.equal(status, 404);
+    t.end();
+}, {
+    timeout: 10_000,
 });

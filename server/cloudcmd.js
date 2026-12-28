@@ -20,6 +20,7 @@ import modulas from './modulas.js';
 import {userMenu} from './user-menu.js';
 import rest from './rest/index.js';
 import route from './route.js';
+import confine from './confine.js';
 import * as validate from './validate.js';
 import prefixer from './prefixer.js';
 import terminal from './terminal.js';
@@ -211,6 +212,7 @@ function cloudcmdMiddle({modules, config}) {
             cutPrefix(prefix, req, next);
         }),
         authentication(config),
+        confine(config),
         config('console') && konsole({
             online,
         }),
