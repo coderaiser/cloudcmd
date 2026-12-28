@@ -1,3 +1,9 @@
+2026.12.29, v20.0.4
+
+fix:
+- d8c177d8 server: avoid echo request in response
+- 719d6b9a server: symlynk traversal
+
 2026.12.28, v20.0.3
 
 fix:
