@@ -359,9 +359,9 @@ async function getMediaElement(src, overrides = {}) {
     const type = is ? 'audio' : 'video';
     
     const innerHTML = rendy(TemplateAudio, {
-        src,
+        src: encode(src),
         type,
-        name,
+        name: encode(name),
     });
     
     const element = createElement('div', {

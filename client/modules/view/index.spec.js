@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import autoGlobals from 'auto-globals';
 import {stub} from '@cloudcmd/stub';
 import {test as tape} from 'supertape';
@@ -287,6 +288,43 @@ test('cloudcmd: client: view: show: image', async (t) => {
     }];
     
     t.deepEqual(titles, expected);
+    t.end();
+});
+
+const showMedia = async (name) => {
+    const template = readFileSync(new URL('../../../tmpl/view/media.hbs', import.meta.url), 'utf8');
+    const createElement = stub().returns({});
+    
+    const overrides = getOverrides({
+        createElement,
+        files: {
+            get: stub().returns(template),
+        },
+    });
+    
+    overrides.Info.path = `/${name}`;
+    overrides.Info.name = name;
+    
+    await _show(null, {}, overrides);
+    
+    const [, [, options]] = createElement.args;
+    
+    return options.innerHTML;
+};
+
+test('cloudcmd: client: view: show: media: escapes name', async (t) => {
+    const result = await showMedia('<img src=x onerror=window.__m=1>.mp3');
+    const expected = '<strong>&lt;img src=x onerror=window.__m=1&gt;.mp3</strong>';
+    
+    t.match(result, expected, result);
+    t.end();
+});
+
+test('cloudcmd: client: view: show: media: escapes src', async (t) => {
+    const result = await showMedia(`x" onerror="window.__m=2;x=''.mp3`);
+    const expected = 'src="/fs/x&quot; onerror=&quot;window.__m=2;x=&#39;&#39;.mp3"';
+    
+    t.match(result, expected, result);
     t.end();
 });
 
