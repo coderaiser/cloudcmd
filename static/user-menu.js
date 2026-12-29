@@ -152,13 +152,8 @@ function compare(a, b) {
     return result;
 }
 
-const MAP = {
-    'copy-url-to-current-file': 'copyURLToCurrentFile',
-};
-
 function runFromCDN(name) {
     return async (...a) => {
-        const fnName = MAP[name];
         const {fnName: fn} = await import(`${CDN_GH}/menu/${name}.js`);
         
         await fn(...a);
