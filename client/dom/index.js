@@ -695,6 +695,10 @@ export async function duplicatePanel() {
     const Info = CurrentInfo;
     const {isDir} = Info;
     const panel = Info.panelPassive;
+    
+    if (CloudCmd.Trash?.isOpen(panel))
+        return;
+    
     const noCurrent = !Info.isOnePanel;
     
     const getPath = (isDir) => {
@@ -720,6 +724,9 @@ export async function swapPanels() {
         element,
         panelPassive,
     } = Info;
+    
+    if (CloudCmd.Trash?.isOpen(panelPassive))
+        return;
     
     const path = DOM.getCurrentDirPath();
     const dirPathPassive = DOM.getNotCurrentDirPath();
@@ -755,7 +762,10 @@ export function updateCurrentInfo(currentFile) {
     });
     
     const filesPassive = DOM.getFiles(panelPassive);
-    const name = DOM.getCurrentName(current);
+    const panel = files.parentElement || DOM.getPanel();
+    const trash = Boolean(CloudCmd.Trash?.isOpen(panel));
+    const entry = trash && CloudCmd.Trash.getEntry(current);
+    const name = trash ? entry?.name || '' : DOM.getCurrentName(current);
     
     info.dir = DOM.getCurrentDirName();
     info.dirPath = DOM.getCurrentDirPath();
@@ -765,16 +775,17 @@ export function updateCurrentInfo(currentFile) {
     info.files = Array.from(files.children);
     info.filesPassive = Array.from(filesPassive);
     info.first = files.firstChild;
-    info.getData = DOM.getCurrentData;
+    info.getData = trash ? null : DOM.getCurrentData;
     info.last = files.lastChild;
-    info.link = DOM.getCurrentLink(current);
-    info.mode = DOM.getCurrentMode(current);
+    info.link = trash ? null : DOM.getCurrentLink(current);
+    info.mode = trash ? '' : DOM.getCurrentMode(current);
     info.name = name;
     info.path = DOM.getCurrentPath(current);
-    info.panel = files.parentElement || DOM.getPanel();
+    info.panel = panel;
     info.panelPassive = panelPassive;
-    info.size = DOM.getCurrentSize(current);
-    info.isDir = DOM.isCurrentIsDir();
+    info.size = trash ? entry?.size : DOM.getCurrentSize(current);
+    info.isDir = trash ? entry?.type === 'directory' : DOM.isCurrentIsDir();
+    info.trash = trash;
     info.isSelected = DOM.isSelected(current);
     info.panelPosition = DOM
         .getPanel()

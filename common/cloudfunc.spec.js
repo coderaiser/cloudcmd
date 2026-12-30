@@ -183,6 +183,49 @@ test('cloudfunc: buildFromJSON: showDotFiles: false', (t) => {
     t.end();
 });
 
+const trashFolderData = {
+    path: '/media/',
+    files: [{
+        date: '30.08.2016',
+        mode: 'rwx------',
+        name: '.Trash-1000',
+        owner: 'ralf',
+        size: '4kb',
+        type: 'directory',
+    }, {
+        date: '30.08.2016',
+        mode: 'rwx rwx rwx',
+        name: '.Trash-backup',
+        owner: 'root',
+        size: '4kb',
+        type: 'directory',
+    }],
+};
+
+test('cloudfunc: buildFromJSON: the trash folder of a filesystem is hidden even with showDotFiles', (t) => {
+    const html = buildFromJSON({
+        prefix: '',
+        template,
+        data: trashFolderData,
+        showDotFiles: true,
+    });
+    
+    t.notMatch(html, 'Trash-1000');
+    t.end();
+});
+
+test('cloudfunc: buildFromJSON: other folders that start with .Trash- stay visible with showDotFiles', (t) => {
+    const html = buildFromJSON({
+        prefix: '',
+        template,
+        data: trashFolderData,
+        showDotFiles: true,
+    });
+    
+    t.match(html, 'Trash-backup');
+    t.end();
+});
+
 test('cloudfunc: buildFromJSON: name: {{ }}', (t) => {
     const data = {
         path: '/media/',

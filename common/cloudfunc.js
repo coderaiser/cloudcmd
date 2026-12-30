@@ -20,7 +20,12 @@ const Path = fullstore();
 
 Path('/');
 
+const isTrashFolder = (name) => /^\.Trash-\d+$/.test(name);
+
 const filterOutDotFiles = ({showDotFiles}) => ({name}) => {
+    if (isTrashFolder(name))
+        return false;
+    
     if (showDotFiles)
         return true;
     

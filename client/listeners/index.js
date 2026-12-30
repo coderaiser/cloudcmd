@@ -105,6 +105,18 @@ export const initKeysPanel = () => {
         const {target} = event;
         const {id} = target;
         
+        if (CloudCmd.Trash?.isOpen() && !['f1', 'f10', 'contact'].includes(id)) {
+            if (id === 'f5')
+                return CloudCmd.Trash.copy();
+            
+            if (id === 'f9') {
+                event.stopPropagation();
+                return CloudCmd.Menu.show();
+            }
+            
+            return;
+        }
+        
         const operation = (name) => {
             const {Operation} = CloudCmd;
             
@@ -400,6 +412,11 @@ function dragndrop() {
     };
     
     const onDrop = (event) => {
+        if (CloudCmd.Trash?.isOpen(event.currentTarget)) {
+            event.preventDefault();
+            return;
+        }
+        
         const {files, items} = event.dataTransfer;
         
         const {length: filesCount} = files;

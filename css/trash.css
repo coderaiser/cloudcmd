@@ -1,0 +1,63 @@
+:where(.panel[data-trash-directory]) {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.trash-toolbar {
+    display: flex;
+    gap: 0.6em;
+    align-items: center;
+}
+
+.trash-toolbar strong {
+    margin-inline-end: auto;
+}
+
+.trash-button {
+    padding: 0.15em 0.45em;
+    border: 1px solid var(--border-color);
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+}
+
+.trash-columns,
+.trash-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+    column-gap: 0.7em;
+    align-items: center;
+    padding: 0.15em 0.35em;
+}
+
+.trash-columns.trash-with-disk,
+.trash-row.trash-with-disk,
+.trash-with-disk .trash-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 14em) minmax(0, max-content);
+}
+
+.trash-columns {
+    color: var(--column-color);
+    font-weight: bold;
+}
+
+.trash-disk {
+    opacity: 0.7;
+}
+
+.trash-date {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.trash-files {
+    height: auto;
+    min-height: 0;
+}
+
+.trash-origin {
+    min-height: 1.4em;
+    padding: 0.25em 0.35em;
+    border-top: 1px solid var(--border-color);
+}

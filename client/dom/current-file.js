@@ -110,7 +110,11 @@ export const _parseHrefAttribute = parseHrefAttribute;
  * get current directory path
  */
 export const getCurrentDirPath = (panel = DOM.getPanel()) => {
+    if (panel.dataset?.trashDirectory !== undefined)
+        return panel.dataset.trashDirectory;
+    
     const path = DOM.getByDataName('js-path', panel);
+    
     return path.textContent;
 };
 
@@ -121,6 +125,10 @@ export const getCurrentDirPath = (panel = DOM.getPanel()) => {
  */
 export const getCurrentPath = (currentFile) => {
     const current = currentFile || DOM.getCurrentFile();
+    
+    if (current.dataset?.trashId !== undefined)
+        return '';
+    
     const [element] = DOM.getByTag('a', current);
     const {prefix} = CloudCmd;
     
@@ -228,7 +236,7 @@ export const setCurrentFile = (currentFile, options) => {
          * but it should be false
          * to prevent default behavior
          */
-        if (!o || o.history) {
+        if (currentFile.dataset?.trashId === undefined && (!o || o.history)) {
             const historyPath = path === '/' ? path : FS + path;
             DOM.setHistory(historyPath, null, historyPath);
         }
