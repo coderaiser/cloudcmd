@@ -1,3 +1,9 @@
+2026.12.31, v20.0.5
+
+fix:
+- 3a1436d0 cloudcmd: dialog: escape message
+- 6deeedf7 cloudcmd: view: media: escape file name and path
+
 2026.12.29, v20.0.4
 
 fix:

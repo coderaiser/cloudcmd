@@ -1,4 +1,4 @@
-# Cloud Commander v20.0.4
+# Cloud Commander v20.0.5
 
 ### [Main][MainURL] [Blog][BlogURL] [Demo][DemoURL] [Deploy](#deploy)
 
@@ -1150,6 +1150,7 @@ There are a lot of ways to be involved in `Cloud Commander` development:
 
 ## Version history
 
+- *2026.12.31*, **[v20.0.5](//github.com/coderaiser/cloudcmd/releases/tag/v20.0.5)**
 - *2026.12.29*, **[v20.0.4](//github.com/coderaiser/cloudcmd/releases/tag/v20.0.4)**
 - *2026.12.28*, **[v20.0.3](//github.com/coderaiser/cloudcmd/releases/tag/v20.0.3)**
 - *2026.12.15*, **[v20.0.2](//github.com/coderaiser/cloudcmd/releases/tag/v20.0.2)**
