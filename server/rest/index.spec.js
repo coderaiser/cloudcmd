@@ -166,9 +166,9 @@ test('rest: rename: success: fs.promises.rename', async (t) => {
         },
     };
     
-    await _rename('/root', 'from', 'to', fs, callback);
+    await _rename('/cloudcmd-root', 'from', 'to', fs, callback);
     
-    t.calledWith(fs.promises.rename, ['/root/from', '/root/to']);
+    t.calledWith(fs.promises.rename, ['/cloudcmd-root/from', '/cloudcmd-root/to']);
     t.end();
 });
 
@@ -182,7 +182,7 @@ test('rest: rename: success: callback', async (t) => {
         },
     };
     
-    await _rename('/root', 'from', 'to', fs, callback);
+    await _rename('/cloudcmd-root', 'from', 'to', fs, callback);
     
     const msg = _formatMsg('rename', {
         from: 'from',
@@ -205,7 +205,7 @@ test('rest: rename: error', async (t) => {
         },
     };
     
-    await _rename('/root', 'from', 'to', fs, callback);
+    await _rename('/cloudcmd-root', 'from', 'to', fs, callback);
     
     const msg = _formatMsg('rename', {
         from: 'from',
@@ -248,7 +248,7 @@ test('rest: onPUT: move: should reject unsafe name "../outside/secret.txt"', asy
             to: '/',
             names: ['../outside/secret.txt'],
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
         moveFiles,
     }, callback);
     
@@ -267,7 +267,7 @@ test('rest: onPUT: move: should reject unsafe name ".."', async (t) => {
             to: '/',
             names: ['..'],
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
         moveFiles,
     }, callback);
     
@@ -286,7 +286,7 @@ test('rest: onPUT: move: should reject unsafe name "."', async (t) => {
             to: '/',
             names: ['.'],
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
         moveFiles,
     }, callback);
     
@@ -305,7 +305,7 @@ test('rest: onPUT: move: should reject unsafe name ""', async (t) => {
             to: '/',
             names: [''],
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
         moveFiles,
     }, callback);
     
@@ -324,7 +324,7 @@ test('rest: onPUT: move: should reject unsafe name "a/b"', async (t) => {
             to: '/',
             names: ['a/b'],
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
         moveFiles,
     }, callback);
     
@@ -343,7 +343,7 @@ test('rest: onPUT: move: should reject unsafe name "a\\\\b"', async (t) => {
             to: '/',
             names: ['a\\b'],
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
         moveFiles,
     }, callback);
     
@@ -362,7 +362,7 @@ test('rest: onPUT: move: should reject unsafe name "/etc/passwd"', async (t) => 
             to: '/',
             names: ['/etc/passwd'],
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
         moveFiles,
     }, callback);
     
@@ -381,7 +381,7 @@ test('rest: onPUT: move: should reject unsafe name "a\\u0000b"', async (t) => {
             to: '/',
             names: ['a\0b'],
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
         moveFiles,
     }, callback);
     
@@ -400,7 +400,7 @@ test('rest: onPUT: move: should reject non-array names', async (t) => {
             to: '/b',
             names: '../x',
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
         moveFiles,
     }, callback);
     
@@ -423,7 +423,7 @@ test('rest: onPUT: move: should pass safe names', async (t) => {
             to: '/b',
             names: ['file.txt', '..hidden', 'my file'],
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
         moveFiles,
     }, callback);
     
@@ -441,7 +441,7 @@ test('rest: onPUT: copy: should reject unsafe name', async (t) => {
             to: '/b',
             names: ['../x'],
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
     }, callback);
     
     const [error] = callback.args[0];
@@ -467,7 +467,7 @@ test('rest: onPUT: pack: should reject unsafe name', async (t) => {
             to: '/a.zip',
             names: ['../../outside/secret.txt'],
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
     }, callback);
     
     const [error] = callback.args[0];
@@ -486,7 +486,7 @@ test('rest: onPUT: pack: should reject non-array names', async (t) => {
             to: '/a.zip',
             names: '../../outside/secret.txt',
         }),
-        config: () => '/root',
+        config: () => '/cloudcmd-root',
     }, callback);
     
     const [error] = callback.args[0];
