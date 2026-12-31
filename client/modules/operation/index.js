@@ -4,7 +4,6 @@ import {promisify} from 'es6-promisify';
 import exec from 'execon';
 import load from 'load.js';
 import {tryToCatch} from 'try-to-catch';
-import {encode} from '#common/entity';
 import {removeExtension} from './remove-extension.js';
 import {setListeners} from './set-listeners.js';
 import {getNextCurrentName} from './get-next-current-name.js';
@@ -262,7 +261,7 @@ async function promptDelete() {
         if (n >= 5)
             name += '\n...';
         
-        msg = msgAsk + msgSel + n + ' files/directories?\n' + encode(name);
+        msg = msgAsk + msgSel + n + ' files/directories?\n' + name;
     } else {
         const current = DOM.getCurrentFile();
         const isDir = DOM.isCurrentIsDir(current);
@@ -367,7 +366,7 @@ async function _processFiles(options, data) {
     const operation = isCopy ? copyFn : moveFn;
     
     if (shouldAsk && config(option)) {
-        const [cancel, newTo] = await prompt(title, to, names.map(encode));
+        const [cancel, newTo] = await prompt(title, to, names);
         
         if (!cancel)
             ask(newTo);

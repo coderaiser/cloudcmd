@@ -10,10 +10,8 @@ const handleError = (promise) => async (...args) => {
     if (!e)
         return [e, data];
     
-    const encoded = encode(e.message);
-    
-    Images.show.error(encoded);
-    Dialog.alert(encoded);
+    Images.show.error(encode(e.message));
+    Dialog.alert(e.message);
     
     return [e, data];
 };

@@ -1,15 +1,18 @@
 import {tryToCatch} from 'try-to-catch';
 import * as smalltalk from 'smalltalk';
+import {encode} from '#common/entity';
 
 const title = 'Cloud Commander';
 
-export const alert = (...a) => smalltalk.alert(title, ...a, {
+const escape = (msg) => encode(String(msg));
+
+export const alert = (msg, ...a) => smalltalk.alert(title, escape(msg), ...a, {
     cancel: false,
 });
 
-export const prompt = (...a) => tryToCatch(smalltalk.prompt, title, ...a);
-export const confirm = (...a) => tryToCatch(smalltalk.confirm, title, ...a);
-export const progress = (...a) => smalltalk.progress(title, ...a);
+export const prompt = (msg, ...a) => tryToCatch(smalltalk.prompt, title, escape(msg), ...a);
+export const confirm = (msg, ...a) => tryToCatch(smalltalk.confirm, title, escape(msg), ...a);
+export const progress = (msg, ...a) => smalltalk.progress(title, escape(msg), ...a);
 
 alert.noFiles = () => {
     return smalltalk.alert(title, 'No files selected!', {
