@@ -168,7 +168,10 @@ test('rest: rename: success: fs.promises.rename', async (t) => {
     
     await _rename('/cloudcmd-root', 'from', 'to', fs, callback);
     
-    t.calledWith(fs.promises.rename, ['/cloudcmd-root/from', '/cloudcmd-root/to']);
+    t.calledWith(fs.promises.rename, [
+        '/cloudcmd-root/from',
+        '/cloudcmd-root/to',
+    ]);
     t.end();
 });
 
